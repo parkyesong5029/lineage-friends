@@ -29,6 +29,12 @@ export class Input{
     this.world.emit('progress');
     this.wake();
   }
+  steer(dx,dy){
+    if(!Number.isInteger(dx)||!Number.isInteger(dy)||Math.abs(dx)>1||Math.abs(dy)>1||(!dx&&!dy)||!this.world.ready||this.world.deal)return this.stop();
+    const pos=this.world.p.pos;
+    this.goal={x:pos.x+dx,y:pos.y+dy,steer:[dx,dy],intent:null,retries:0};
+    this.world.emit('progress');this.wake();
+  }
   wake(delay=0){
     clearTimeout(this.timer);this.timer=null;
     if(!this.goal||!this.world.ready||this.barriers||this.blocked)return;
@@ -48,6 +54,7 @@ export class Input{
     const w=this.world,goal=this.goal;
     if(!w.ready||!goal||this.barriers||this.blocked||w.deal)return;
     const {intent}=goal,{pos}=w.p;
+    if(goal.steer){const [dx,dy]=goal.steer;goal.x=pos.x+dx;goal.y=pos.y+dy;}
     let strike=false;
     if(intent?.service){
       const nearby=intent.service==='vault'?atVault:atEntry;
@@ -77,6 +84,7 @@ export class Input{
       return;
     }
     const tile=nextStep(w.map,pos,goal.x,goal.y);
+    if(goal.steer&&(!tile||tile.x!==goal.x||tile.y!==goal.y)){this.stop();return;}
     if(!tile){this.stop();w.report('길이 막혀 있습니다.');return;}
     // Hold the latest collision-checked destination across a transient
     // rejected acknowledgement. Combat and transactions always use w.p.
