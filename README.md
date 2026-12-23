@@ -1,0 +1,34 @@
+# Lineage Friends · 모바일 운영
+
+[게임](https://lineage-friends.firebaseapp.com/) · [QR](https://lineage-friends.firebaseapp.com/invite.png) · [변경 요청](https://github.com/parkyesong5029/lineage-friends/pulls) · [검사와 배포](https://github.com/parkyesong5029/lineage-friends/actions) · [Hosting 기록](https://console.firebase.google.com/project/lineage-friends/hosting/sites/lineage-friends)
+
+## 휴대폰에서 수정하기
+
+1. ChatGPT 앱의 Dot에 아래 문장을 보내고 수정할 부분을 바꿉니다.
+
+   > Codex Cloud의 lineage-friends 환경에서 parkyesong5029/lineage-friends 최신 main을 기준으로 모바일 가방 버튼을 키워 줘. 저장 데이터와 DB 규칙은 유지해. 테스트 후 PR 링크를 보내고 병합은 기다려 줘.
+
+2. GitHub에서 변경 파일과 Friends Hosting의 check 결과를 확인합니다. 실패했으면 같은 Dot 대화에서 수정 요청을 합니다.
+3. 소유자가 GitHub에서 Merge pull request 또는 Squash and merge를 누르면 main에서 재검사합니다. 통과 후 게임 파일 변경만 기존 주소에 게시합니다. 문서와 CI만 바꾸면 배포 연습과 운영 확인만 진행합니다. 직접 푸시와 여러 커밋의 Rebase merge는 배포하지 마세요.
+4. Actions의 hosting 결과를 확인하고 게임을 새로고침합니다. 검증 단계만 실패했다면 이미 반영됐을 수 있으니 먼저 Hosting 기록을 확인합니다.
+
+## 복구
+
+- 직전 PR의 Revert로 새 PR을 열어 검사 후 병합합니다. 긴급 시 Firebase Hosting 출시 기록에서 정상 버전으로 롤백하고 소스도 Revert합니다. DB 복원은 포함하지 않습니다.
+- 최초 확인 버전은 태그 `verified-23877006c6e62d45`입니다. 태그에서 main을 덮어쓰지 마세요.
+- Google 계정 로그인과 캐릭터 데이터는 유지합니다. DB 규칙과 게임 카탈로그, Firebase 설정 변경은 해시 검사에서 중단됩니다. 별도 검토와 데이터 이전 계획이 필요합니다. 기존 전체 배포 스크립트는 일상 배포에 사용하지 않습니다.
+- 개인 비공개 저장소로 유지합니다. 워크플로, CI 검사, 백엔드 기준값을 바꾸는 PR은 특히 주의해서 검토하세요. 자동화는 결제 계정이나 장기 Google 키 없이 운영합니다. 무료분 소진 시 다음 한도 초기화까지 기다립니다.
+
+## 개발 환경
+
+Node 24와 Java 25 이상에서 저장소 루트 기준으로 실행합니다.
+
+```sh
+npm ci --ignore-scripts
+npm --prefix spark ci --ignore-scripts
+npm test
+npm --prefix spark run test:emulators
+npm --prefix spark run package
+```
+
+운영 클라이언트는 `spark/src`, 공유 자료는 `public`, 빌드 도구는 `spark/tools`에 있습니다. 에뮬레이터는 테스트 전용 프로젝트를 사용합니다. [기존 게임 안내](docs/FRIENDS_SPARK.md) · [최초 배포 기록](docs/FRIENDS_VERIFICATION.md)

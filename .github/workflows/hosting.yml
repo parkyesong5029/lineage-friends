@@ -1,0 +1,114 @@
+name: Friends Hosting
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: friends-${{ github.event.pull_request.number || 'live' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.pack.outputs.version }}
+      publish: ${{ steps.approval.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Require an owner-merged pull request for production
+        if: github.event_name == 'push'
+        id: approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY_ID" = 1508898493
+          test "$GITHUB_ACTOR_ID" = 284577036
+          test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" | jq -r --arg sha "$GITHUB_SHA" '[.[] | select(.base.ref=="main" and .merged_at!=null and .merge_commit_sha==$sha)] | .[0].number // empty')
+          test -n "$pr" || { echo '::error::Merge a pull request from GitHub to release.'; exit 1; }
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .merged_by.id)" = 284577036
+          test "$(git rev-parse HEAD^1)" = "$BEFORE"
+          if git diff --quiet HEAD^1 HEAD -- public spark server scripts package.json package-lock.json firestore.rules; then
+            echo 'publish=no' >> "$GITHUB_OUTPUT"
+          else
+            echo 'publish=yes' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: bash ci/check.sh
+        id: pack
+
+  hosting:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor_id == '284577036'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Rebuild and match the tested package
+        env:
+          EXPECTED: ${{ needs.check.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          unset GH_TOKEN
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm --prefix spark ci --ignore-scripts --no-audit --no-fund
+          npm --prefix spark run package
+          [[ "$EXPECTED" =~ ^[0-9a-f]{16}$ ]]
+          test -f "spark/.work/lineage-$EXPECTED.tar.gz"
+          sha256sum -c ci/backend.sha256
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: lineage-friends
+          workload_identity_provider: projects/96898225404/locations/global/workloadIdentityPools/friends-actions/providers/github
+          service_account: friends-hosting@lineage-friends.iam.gserviceaccount.com
+      - name: Deploy Hosting only or validate documentation-only changes
+        working-directory: spark
+        env:
+          PUBLISH: ${{ needs.check.outputs.publish }}
+          FIREBASE_CLI_DISABLE_UPDATE_CHECK: 'true'
+        run: |
+          set -euo pipefail
+          flags=()
+          case "$PUBLISH" in
+            yes) echo "Publishing $GITHUB_SHA" ;;
+            no) flags+=(--dry-run) ;;
+            *) exit 1 ;;
+          esac
+          ./node_modules/.bin/firebase deploy --project lineage-friends --only hosting --non-interactive --message "Mobile $GITHUB_SHA" "${flags[@]}"
+      - name: Verify live files and anonymous access restrictions
+        run: |
+          for delay in 0 15 30 45; do
+            sleep "$delay"
+            if npm --prefix spark run verify:live; then exit 0; fi
+          done
+          exit 1

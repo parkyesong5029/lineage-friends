@@ -20,3 +20,4 @@ spark/*credentials*
 **/service-account*.json
 **/serviceAccount*.json
 artifacts/
+gha-creds-*.json
