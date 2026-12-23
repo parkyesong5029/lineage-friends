@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');const fs=require('node:fs');const assert=require('node:assert/strict');
+const url=process.env.TEST_URL||'http://127.0.0.1:8917';
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+try{for(const viewport of [{width:1280,height:800},{width:844,height:390}]){
+ const ctx=await browser.newContext({viewport,isMobile:viewport.width<1000,hasTouch:viewport.width<1000,serviceWorkers:'block'});const page=await ctx.newPage();let errors=[];page.on('pageerror',e=>errors.push(e.message));await page.route(/^https:\/\//,r=>r.abort());
+ await page.route(url+'/',r=>r.fulfill({contentType:'text/html',body:fs.readFileSync(require('node:path').resolve(__dirname,'../public/index.html'),'utf8').replace('window.__l163Bridge = {','window.__enchTest={state:()=>state,open:openWin,add:addItem,count:countItem};window.__l163Bridge = {')}));
+ await page.goto(url+'/');await page.waitForFunction(()=>window.__enchTest);await page.locator('#cr-name').fill('강화검증');await page.locator('#btn-cr-go').click();
+ await page.evaluate(()=>{const t=__enchTest;t.add('scr_dai',2);t.add('scr_zel',1);t.add('wp_katana',1);t.open('win-inv');});
+ assert.equal(await page.locator('#win-rush').count(),0);assert.equal(await page.getByRole('button',{name:'러쉬',exact:true}).count(),0);
+ const row=page.locator('#bag-items > div').filter({hasText:'무기 마법 주문서 (데이)'});await row.getByRole('button',{name:'사용'}).click();
+ await page.waitForFunction(()=>!document.querySelector('#enchant-prompt').classList.contains('hidden'));
+ assert.equal(await page.evaluate(()=>__enchTest.count('scr_dai')),2);
+ await page.locator('#bag-items > div').filter({hasText:'일본도'}).click();
+ assert.equal(await page.evaluate(()=>__enchTest.count('scr_dai')),1);
+ assert.equal(await page.evaluate(()=>__enchTest.state().inventory.find(x=>x.itemId==='wp_katana').enchant),1);
+ await page.locator('#bag-items > div').filter({hasText:'무기 마법 주문서 (데이)'}).getByRole('button',{name:'사용'}).click();
+ await page.locator('#enchant-cancel').click();assert.equal(await page.evaluate(()=>__enchTest.count('scr_dai')),1);
+ await page.locator('#bag-items > div').filter({hasText:'무기 마법 주문서 (데이)'}).getByRole('button',{name:'사용'}).click();
+ const equipped=page.locator('#eq-grid button').filter({hasText:'무기'}).first();await equipped.click();
+ assert.equal(await page.evaluate(()=>__enchTest.state().player.equip.weapon.enchant),1);
+ assert.equal(await page.evaluate(()=>__enchTest.count('scr_dai')),0);
+ assert.equal(errors.length,0,errors.join('\n'));console.log(viewport,'scroll-first bag, equipped target, cancel and exact consumption: PASS');await ctx.close();
+}}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

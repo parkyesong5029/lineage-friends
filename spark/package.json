@@ -1,0 +1,37 @@
+{
+  "name": "friends-spark-world",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "firebase": "13.5.1"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "@napi-rs/canvas": "1.2.1",
+    "esbuild": "0.28.2",
+    "firebase-tools": "16.0.1",
+    "jsqr": "1.4.0",
+    "qrcode": "1.5.4"
+  },
+  "overrides": {
+    "archiver-utils@5.0.2": { "glob": "14.0.9" },
+    "exegesis@4.3.0": { "glob": "14.0.9" }
+  },
+  "scripts": {
+    "rules": "node tools/rules.mjs",
+    "build": "node tools/build.mjs",
+    "package": "node tools/build.mjs && node tools/package.mjs",
+    "preview": "node tools/preview.mjs",
+    "verify:live": "node tools/verify-live.mjs",
+    "build:local": "node tools/build.mjs --local",
+    "dev": "npm run build:local && node tools/dev.mjs",
+    "emulators": "npm run build:local && firebase emulators:start --only auth,database,firestore --project demo-friends-spark --non-interactive",
+    "test": "node tools/rules.mjs && node --test --test-force-exit tests/*.test.mjs",
+    "test:emulators": "npm run build:local && firebase emulators:exec --only auth,database,firestore --project demo-friends-spark --non-interactive \"npm test\"",
+    "test:restart": "npm run build:local && node tools/restart.mjs",
+    "test:hour": "node --test --test-force-exit tools/soak.mjs"
+  }
+}

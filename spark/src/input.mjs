@@ -1,0 +1,122 @@
+import {STEP_MS,ATTACK_MS,travelMs,activeHp,nextStep,atEntry,atVault} from './realm.mjs';
+
+// RTDB applies each multi-path update locally before the server replies.
+// Let the SDK maintain that single predicted state. The controller below
+// only schedules input. It never writes a second, client-only save.
+export class Input{
+  constructor(world){
+    this.world=world;
+    this.pending=new Set();
+    this.stepAt=0;this.strikeAt=0;this.barriers=0;
+    this.goal=null;this.timer=null;this.blocked=false;this.preview=null;
+  }
+  get active(){return !!this.goal||this.pending.size>0;}
+  stop(){
+    clearTimeout(this.timer);this.timer=null;
+    if(this.goal||this.preview){this.goal=null;this.preview=null;this.world.emit('progress');}
+  }
+  // Only convert an absolute timestamp when loading a saved character.
+  // A late server echo must not restart an existing animation or cooldown.
+  sync(p){
+    const time=this.world.time(),now=performance.now();
+    const due=(ms,at)=>now+Math.max(0,Math.min(ms,ms+at-time));
+    this.stepAt=due(STEP_MS,p.pos.t);
+    this.strikeAt=due(ATTACK_MS,p.wallet.at);
+    this.blocked=false;
+  }
+  start(x,y,intent=null){
+    this.goal={x,y,intent,retries:0};
+    this.world.emit('progress');
+    this.wake();
+  }
+  wake(delay=0){
+    clearTimeout(this.timer);this.timer=null;
+    if(!this.goal||!this.world.ready||this.barriers||this.blocked)return;
+    this.timer=setTimeout(()=>{
+      this.timer=null;
+      try{this.advance();}
+      catch(err){
+        this.stop();
+        this.world.report(/[가-힣]/.test(err?.message)?err.message:'다시 이동할 곳을 선택하세요.');
+      }
+    },Math.max(0,Math.ceil(delay)));
+  }
+  async settle(){
+    while(this.pending.size)await Promise.allSettled([...this.pending]);
+  }
+  advance(){
+    const w=this.world,goal=this.goal;
+    if(!w.ready||!goal||this.barriers||this.blocked||w.deal)return;
+    const {intent}=goal,{pos}=w.p;
+    let strike=false;
+    if(intent?.service){
+      const nearby=intent.service==='vault'?atVault:atEntry;
+      if(nearby(w.map,pos.x,pos.y)){
+        if(this.pending.size)return;
+        this.stop();w.emit('visit',intent.service);return;
+      }
+    }else if(intent){
+      const spec=w.map.mobs[intent.id];
+      if(!spec||!activeHp(spec,w.mobs[intent.id],w.time())||!w.p.wallet.hp){this.stop();return;}
+      strike=w.inRange(spec,intent.magic);
+    }
+    if(!strike&&pos.x===goal.x&&pos.y===goal.y){
+      if(!this.pending.size)this.stop();
+      return;
+    }
+    // Keep the action queue bounded even if a socket stalls. Receipt of
+    // any earlier write wakes the latest intent, not an obsolete waypoint.
+    if(this.pending.size>=3)return;
+    const due=strike?Math.max(this.stepAt,this.strikeAt):this.stepAt;
+    const delay=due-performance.now();
+    if(delay>0)return this.wake(delay);
+    if(strike){
+      // A single tap is a single strike. Do not replay a rejected strike.
+      this.goal=null;this.preview=null;
+      this.submit(goal,()=>w.strike(intent.id,intent.magic),true,STEP_MS);
+      return;
+    }
+    const tile=nextStep(w.map,pos,goal.x,goal.y);
+    if(!tile){this.stop();w.report('길이 막혀 있습니다.');return;}
+    // Hold the latest collision-checked destination across a transient
+    // rejected acknowledgement. Combat and transactions always use w.p.
+    goal.started=true;
+    this.preview={...pos,...tile};
+    this.submit(goal,()=>w.move(tile),false,travelMs(tile.x-pos.x,tile.y-pos.y));
+    this.wake(this.stepAt-performance.now());
+  }
+  submit(goal,send,strike,duration){
+    const w=this.world,gen=w.generation,conn=w.connectionId;
+    const current=()=>w.ready&&w.generation===gen&&w.connectionId===conn;
+    const start=performance.now();
+    this.stepAt=start+duration;
+    if(strike)this.strikeAt=start+ATTACK_MS;
+    const request=send().catch(err=>{
+      if(!current())return;
+      if(strike){
+        w.report(/[가-힣]/.test(err?.message)?err.message:'대상이나 전투 상태가 바뀌어 타격이 적용되지 않았습니다.');
+        return;
+      }
+      // The SDK rolls rejected steps back. Drain later steps before
+      // routing again from the server position. Never resend a wallet.
+      this.blocked=true;
+      clearTimeout(this.timer);this.timer=null;
+      this.stepAt=Math.max(start+STEP_MS,performance.now()+25);
+      if(goal!==this.goal)this.preview=null;
+      if(goal===this.goal&&++goal.retries>2){
+        this.stop();w.report('위치를 다시 맞췄습니다. 이동할 곳을 다시 선택하세요.');
+      }
+    }).finally(()=>{
+      this.pending.delete(request);
+      if(!this.pending.size){
+        this.blocked=false;
+        if(w.p&&this.preview?.x===w.p.pos.x&&this.preview?.y===w.p.pos.y)this.preview=null;
+      }
+      if(!current())return;
+      if(!this.timer)this.wake();
+      w.emit('progress');
+    });
+    this.pending.add(request);
+    w.emit('progress');
+  }
+}

@@ -1,0 +1,5764 @@
+{
+  "CLASSES": {
+    "knight": {
+      "name": "기사",
+      "body": "#991b1b",
+      "trim": "#cbd5e1",
+      "cape": "#7f1d1d",
+      "hat": "helm",
+      "wepType": "sword",
+      "shield": true,
+      "base": {
+        "str": 16,
+        "dex": 12,
+        "con": 14,
+        "wis": 9,
+        "int": 8,
+        "cha": 12
+      },
+      "bonusPts": 4,
+      "baseHp": 14,
+      "baseMp": 2,
+      "range": 1.6,
+      "atkCd": 0.76,
+      "starterWep": "wp_longsword",
+      "startSpells": [
+        "sp_shock",
+        "sp_light"
+      ],
+      "tip": "CON 18(콘기사) 또는 STR 20(힘기사) 추천!"
+    },
+    "elf": {
+      "name": "요정",
+      "body": "#166534",
+      "trim": "#a7f3d0",
+      "cape": "#14532d",
+      "hat": "hood",
+      "wepType": "bow",
+      "shield": false,
+      "base": {
+        "str": 11,
+        "dex": 12,
+        "con": 12,
+        "wis": 12,
+        "int": 12,
+        "cha": 9
+      },
+      "bonusPts": 7,
+      "baseHp": 15,
+      "baseMp": 4,
+      "range": 5.4,
+      "atkCd": 0.67,
+      "starterWep": "wp_elven_bow",
+      "startSpells": [
+        "sp_triple",
+        "sp_heal",
+        "sp_light"
+      ],
+      "tip": "DEX 18(덱요정) 또는 CON 18(콘요정) 추천!"
+    },
+    "wizard": {
+      "name": "마법사",
+      "body": "#1e3a8a",
+      "trim": "#93c5fd",
+      "cape": "#172554",
+      "hat": "wizard",
+      "wepType": "staff",
+      "shield": false,
+      "base": {
+        "str": 8,
+        "dex": 7,
+        "con": 12,
+        "wis": 12,
+        "int": 12,
+        "cha": 8
+      },
+      "bonusPts": 16,
+      "baseHp": 12,
+      "baseMp": 8,
+      "range": 4.9,
+      "atkCd": 0.84,
+      "starterWep": "wp_mana_staff",
+      "startSpells": [
+        "sp_ebolt",
+        "sp_heal",
+        "sp_light",
+        "sp_turn"
+      ],
+      "tip": "INT 18 + WIS 18(인트위즈 법사) 국룰!"
+    },
+    "prince": {
+      "name": "군주",
+      "body": "#92400e",
+      "trim": "#fcd34d",
+      "cape": "#991b1b",
+      "hat": "crown",
+      "wepType": "sword",
+      "shield": true,
+      "base": {
+        "str": 13,
+        "dex": 10,
+        "con": 10,
+        "wis": 11,
+        "int": 10,
+        "cha": 13
+      },
+      "bonusPts": 8,
+      "baseHp": 14,
+      "baseMp": 4,
+      "range": 1.65,
+      "atkCd": 0.74,
+      "starterWep": "wp_longsword",
+      "startSpells": [
+        "sp_aura",
+        "sp_heal",
+        "sp_light"
+      ],
+      "tip": "CON 18(콘군주) 또는 CHA 18(카리군주)!"
+    }
+  },
+  "SPELLS": {
+    "sp_heal": {
+      "id": "sp_heal",
+      "tier": 1,
+      "cls": [
+        "wizard",
+        "elf",
+        "prince"
+      ],
+      "name": "힐",
+      "mp": 4,
+      "cd": 1.2,
+      "icon": "💚",
+      "kind": "heal",
+      "power": 38,
+      "undeadDmg": 45,
+      "desc": "HP 회복 (언데드 타겟 시 신성 피해)"
+    },
+    "sp_light": {
+      "id": "sp_light",
+      "tier": 1,
+      "cls": [
+        "knight",
+        "elf",
+        "wizard",
+        "prince"
+      ],
+      "name": "라이트",
+      "mp": 4,
+      "cd": 2,
+      "icon": "🕯",
+      "kind": "buff",
+      "buff": "light",
+      "dur": 300,
+      "desc": "5분간 밤/던전 시야 확장"
+    },
+    "sp_shield": {
+      "id": "sp_shield",
+      "tier": 1,
+      "cls": [
+        "knight",
+        "elf",
+        "wizard",
+        "prince"
+      ],
+      "name": "실드",
+      "mp": 8,
+      "cd": 3,
+      "icon": "🛡",
+      "kind": "buff",
+      "buff": "shield",
+      "dur": 240,
+      "desc": "4분간 AC -2"
+    },
+    "sp_ebolt": {
+      "id": "sp_ebolt",
+      "tier": 1,
+      "cls": [
+        "wizard",
+        "elf"
+      ],
+      "name": "에너지 볼트",
+      "mp": 5,
+      "cd": 1.1,
+      "icon": "⚡",
+      "kind": "dmg",
+      "mult": 1.5,
+      "color": "#38bdf8",
+      "desc": "원거리 에너지 구"
+    },
+    "sp_enwep": {
+      "id": "sp_enwep",
+      "tier": 2,
+      "cls": [
+        "wizard",
+        "elf",
+        "prince"
+      ],
+      "name": "인챈트 웨폰",
+      "mp": 14,
+      "cd": 3,
+      "icon": "🗡",
+      "kind": "buff",
+      "buff": "enwep",
+      "dur": 240,
+      "desc": "4분간 무기 타격치 +2"
+    },
+    "sp_gheal": {
+      "id": "sp_gheal",
+      "tier": 5,
+      "cls": [
+        "wizard",
+        "elf"
+      ],
+      "name": "그레이터 힐",
+      "mp": 18,
+      "cd": 1.8,
+      "icon": "✚",
+      "kind": "heal",
+      "power": 165,
+      "undeadDmg": 190,
+      "desc": "대량 회복 (언데드에게 강력한 피해!)"
+    },
+    "sp_haste": {
+      "id": "sp_haste",
+      "tier": 5,
+      "cls": [
+        "wizard",
+        "elf"
+      ],
+      "name": "헤이스트",
+      "mp": 24,
+      "cd": 3,
+      "icon": "💨",
+      "kind": "buff",
+      "buff": "haste",
+      "dur": 240,
+      "desc": "4분간 1단 가속"
+    },
+    "sp_erupt": {
+      "id": "sp_erupt",
+      "tier": 6,
+      "cls": [
+        "wizard"
+      ],
+      "name": "이럽션",
+      "mp": 20,
+      "cd": 2.6,
+      "icon": "🌋",
+      "kind": "dmg",
+      "mult": 2.65,
+      "color": "#f97316",
+      "desc": "[마법사] 말던 PK 공포의 상징! 강력한 화염 기둥"
+    },
+    "sp_turn": {
+      "id": "sp_turn",
+      "tier": 6,
+      "cls": [
+        "wizard"
+      ],
+      "name": "턴 언데드",
+      "mp": 20,
+      "cd": 2.4,
+      "icon": "✝",
+      "kind": "turn",
+      "desc": "[마법사] 언데드 즉사 시도! (말던·본던 국룰)"
+    },
+    "sp_fheal": {
+      "id": "sp_fheal",
+      "tier": 8,
+      "cls": [
+        "wizard"
+      ],
+      "name": "풀 힐",
+      "mp": 35,
+      "cd": 2.4,
+      "icon": "🌟",
+      "kind": "heal",
+      "power": 420,
+      "undeadDmg": 520,
+      "desc": "[마법사] 완전 회복 (언데드 폭딜!)"
+    },
+    "sp_meteor": {
+      "id": "sp_meteor",
+      "tier": 10,
+      "cls": [
+        "wizard"
+      ],
+      "name": "미티어 스트라이크",
+      "mp": 45,
+      "cd": 6,
+      "icon": "☄",
+      "kind": "aoe",
+      "mult": 3.5,
+      "radius": 4.5,
+      "desc": "[마법사] 주변 전체 화염 운석 폭격!"
+    },
+    "sp_shock": {
+      "id": "sp_shock",
+      "tier": 0,
+      "cls": [
+        "knight"
+      ],
+      "name": "쇼크 스턴",
+      "mp": 14,
+      "cd": 5,
+      "icon": "💥",
+      "kind": "stun",
+      "mult": 2.4,
+      "stun": 2.3,
+      "desc": "[기사] 돌진 강타 + 2.3초 기절"
+    },
+    "sp_triple": {
+      "id": "sp_triple",
+      "tier": 0,
+      "cls": [
+        "elf"
+      ],
+      "name": "트리플 애로우",
+      "mp": 16,
+      "cd": 4,
+      "icon": "🏹",
+      "kind": "triple",
+      "mult": 0.92,
+      "desc": "[요정] 화살 3연발"
+    },
+    "sp_aura": {
+      "id": "sp_aura",
+      "tier": 0,
+      "cls": [
+        "prince"
+      ],
+      "name": "글로잉 오라",
+      "mp": 20,
+      "cd": 8,
+      "icon": "👑",
+      "kind": "buff",
+      "buff": "aura",
+      "dur": 120,
+      "desc": "[군주] 2분간 공격 +8, AC -5"
+    },
+    "sp_fireball": {
+      "id": "sp_fireball",
+      "tier": 3,
+      "cls": [
+        "wizard",
+        "elf"
+      ],
+      "name": "파이어볼",
+      "mp": 12,
+      "cd": 2,
+      "icon": "🔥",
+      "kind": "aoe",
+      "mult": 1.8,
+      "radius": 2.5,
+      "desc": "범위 화염 피해"
+    }
+  },
+  "ITEMS": {
+    "arrow": {
+      "id": "arrow",
+      "name": "화살",
+      "type": "consumable",
+      "ammo": true,
+      "wt": 0.05,
+      "price": 1,
+      "icon": "➶",
+      "desc": "활 공격마다 1개 소비 (고전 수동 모드)"
+    },
+    "pot_red": {
+      "id": "pot_red",
+      "name": "체력 회복제 (빨물)",
+      "type": "consumable",
+      "healHp": 55,
+      "wt": 1,
+      "price": 30,
+      "icon": "🧪",
+      "desc": "HP 55 회복"
+    },
+    "pot_orange": {
+      "id": "pot_orange",
+      "name": "고급 체력 회복제 (주홍)",
+      "type": "consumable",
+      "healHp": 135,
+      "wt": 1.5,
+      "price": 110,
+      "icon": "🧡",
+      "desc": "HP 135 회복"
+    },
+    "pot_clear": {
+      "id": "pot_clear",
+      "name": "강력 체력 회복제 (맑물)",
+      "type": "consumable",
+      "healHp": 295,
+      "wt": 2,
+      "price": 290,
+      "icon": "💧",
+      "desc": "HP 295 회복"
+    },
+    "pot_blue": {
+      "id": "pot_blue",
+      "name": "마력 회복 물약",
+      "type": "consumable",
+      "healMp": 65,
+      "wt": 1,
+      "price": 140,
+      "icon": "🔷",
+      "desc": "MP 65 회복"
+    },
+    "pot_green": {
+      "id": "pot_green",
+      "name": "속도향상 물약 (초물)",
+      "type": "consumable",
+      "buff": "haste",
+      "dur": 180,
+      "wt": 1,
+      "price": 240,
+      "icon": "💚",
+      "desc": "3분간 1단 가속"
+    },
+    "pot_brave": {
+      "id": "pot_brave",
+      "name": "용기의 물약",
+      "type": "consumable",
+      "buff": "brave",
+      "dur": 180,
+      "wt": 1,
+      "price": 550,
+      "icon": "🔥",
+      "desc": "3분간 2단 가속"
+    },
+    "food_meat": {
+      "id": "food_meat",
+      "name": "괴물눈 고기",
+      "type": "consumable",
+      "food": 45,
+      "wt": 1,
+      "price": 40,
+      "icon": "🥩",
+      "desc": "포만감 +45%"
+    },
+    "whetstone": {
+      "id": "whetstone",
+      "name": "숫돌",
+      "type": "consumable",
+      "repair": true,
+      "wt": 2,
+      "price": 350,
+      "icon": "🪨",
+      "desc": "기념품/예비용 숫돌 (무기 비손상 적용됨)"
+    },
+    "lantern": {
+      "id": "lantern",
+      "name": "랜턴 (등불)",
+      "type": "consumable",
+      "buff": "light",
+      "dur": 600,
+      "wt": 2,
+      "price": 150,
+      "icon": "🏮",
+      "desc": "10분간 밤·던전 시야 밝힘"
+    },
+    "boat_ticket": {
+      "id": "boat_ticket",
+      "name": "글루딘행 승선권 (배표)",
+      "type": "consumable",
+      "ticket": true,
+      "wt": 0.2,
+      "price": 500,
+      "icon": "🎫",
+      "desc": "기존 보유품 · 이동 불가"
+    },
+    "scr_btel": {
+      "id": "scr_btel",
+      "name": "축복받은 순간이동 주문서",
+      "type": "scroll",
+      "action": "blessed_tel",
+      "wt": 0.1,
+      "price": 500,
+      "icon": "✨",
+      "desc": "선택한 지역으로 이동"
+    },
+    "scr_tel": {
+      "id": "scr_tel",
+      "name": "순간이동 주문서",
+      "type": "scroll",
+      "action": "tel",
+      "wt": 0.1,
+      "price": 120,
+      "icon": "🌀",
+      "desc": "랜덤 좌표 이동 (해저터널 불가!)"
+    },
+    "scr_ret": {
+      "id": "scr_ret",
+      "name": "귀환 주문서",
+      "type": "scroll",
+      "action": "ret",
+      "wt": 0.1,
+      "price": 180,
+      "icon": "🏠",
+      "desc": "가장 가까운 마을로 귀환"
+    },
+    "scr_morph": {
+      "id": "scr_morph",
+      "name": "변신 주문서",
+      "type": "scroll",
+      "action": "morph",
+      "wt": 0.1,
+      "price": 1000,
+      "icon": "🎭",
+      "desc": "5분간 고전 몬스터 변신"
+    },
+    "scr_dai": {
+      "id": "scr_dai",
+      "name": "무기 마법 주문서 (데이)",
+      "type": "scroll",
+      "scrollType": "dai",
+      "wt": 0.1,
+      "price": 6000,
+      "icon": "📜",
+      "desc": "무기 +1 강화"
+    },
+    "scr_bdai": {
+      "id": "scr_bdai",
+      "name": "축복받은 무기 마법 주문서",
+      "type": "scroll",
+      "scrollType": "bdai",
+      "blessed": true,
+      "wt": 0.1,
+      "price": 36000,
+      "icon": "✨",
+      "desc": "무기 +1~+3 랜덤 강화"
+    },
+    "scr_cdai": {
+      "id": "scr_cdai",
+      "name": "저주받은 무기 마법 주문서",
+      "type": "scroll",
+      "scrollType": "cdai",
+      "cursed": true,
+      "wt": 0.1,
+      "price": 9000,
+      "icon": "🩸",
+      "desc": "무기 강화 -1"
+    },
+    "scr_zel": {
+      "id": "scr_zel",
+      "name": "갑옷 마법 주문서 (젤)",
+      "type": "scroll",
+      "scrollType": "zel",
+      "wt": 0.1,
+      "price": 4200,
+      "icon": "📃",
+      "desc": "방어구 +1 강화 (AC -1)"
+    },
+    "scr_bzel": {
+      "id": "scr_bzel",
+      "name": "축복받은 갑옷 마법 주문서",
+      "type": "scroll",
+      "scrollType": "bzel",
+      "blessed": true,
+      "wt": 0.1,
+      "price": 26000,
+      "icon": "🌟",
+      "desc": "방어구 +1~+3 랜덤 강화"
+    },
+    "scr_czel": {
+      "id": "scr_czel",
+      "name": "저주받은 갑옷 마법 주문서",
+      "type": "scroll",
+      "scrollType": "czel",
+      "cursed": true,
+      "wt": 0.1,
+      "price": 7000,
+      "icon": "🩸",
+      "desc": "방어구 강화 -1"
+    },
+    "scr_td1": {
+      "id": "scr_td1",
+      "name": "말던 1층 이동 주문서",
+      "type": "scroll",
+      "warpTo": "ti_d1",
+      "wt": 0.1,
+      "price": 500,
+      "icon": "🌀",
+      "desc": "말하는 섬 던전 1층으로 즉시 이동"
+    },
+    "scr_td2": {
+      "id": "scr_td2",
+      "name": "말던 2층 이동 주문서",
+      "type": "scroll",
+      "warpTo": "ti_d2",
+      "wt": 0.1,
+      "price": 800,
+      "icon": "🌀",
+      "desc": "말하는 섬 던전 2층(바포방) 즉시 이동"
+    },
+    "scr_ad1": {
+      "id": "scr_ad1",
+      "name": "사던 1층 이동 주문서",
+      "type": "scroll",
+      "warpTo": "ant_d1",
+      "wt": 0.1,
+      "price": 600,
+      "icon": "🌀",
+      "desc": "사던 1층 즉시 이동"
+    },
+    "scr_ad2": {
+      "id": "scr_ad2",
+      "name": "사던 2층 이동 주문서",
+      "type": "scroll",
+      "warpTo": "ant_d2",
+      "wt": 0.1,
+      "price": 900,
+      "icon": "🌀",
+      "desc": "사던 2층 즉시 이동"
+    },
+    "scr_ad3": {
+      "id": "scr_ad3",
+      "name": "사던 3층 이동 주문서",
+      "type": "scroll",
+      "warpTo": "ant_d3",
+      "wt": 0.1,
+      "price": 1200,
+      "icon": "🌀",
+      "desc": "사던 3층 즉시 이동"
+    },
+    "scr_ad4": {
+      "id": "scr_ad4",
+      "name": "사던 4층 이동 주문서",
+      "type": "scroll",
+      "warpTo": "ant_d4",
+      "wt": 0.1,
+      "price": 1600,
+      "icon": "🌀",
+      "desc": "사던 4층(흑기사대장) 즉시 이동"
+    },
+    "scr_gd1": {
+      "id": "scr_gd1",
+      "name": "본던 1층 이동 주문서",
+      "type": "scroll",
+      "warpTo": "gludio_d1",
+      "wt": 0.1,
+      "price": 600,
+      "icon": "🌀",
+      "desc": "글루디오 던전 1층 즉시 이동"
+    },
+    "scr_gd2": {
+      "id": "scr_gd2",
+      "name": "본던 2층 이동 주문서",
+      "type": "scroll",
+      "warpTo": "gludio_d2",
+      "wt": 0.1,
+      "price": 800,
+      "icon": "🌀",
+      "desc": "글루디오 던전 2층 즉시 이동"
+    },
+    "scr_gd3": {
+      "id": "scr_gd3",
+      "name": "본던 3층 이동 주문서",
+      "type": "scroll",
+      "warpTo": "gludio_d3",
+      "wt": 0.1,
+      "price": 1000,
+      "icon": "🌀",
+      "desc": "글루디오 던전 3층 즉시 이동"
+    },
+    "scr_gd4": {
+      "id": "scr_gd4",
+      "name": "본던 4층 이동 주문서",
+      "type": "scroll",
+      "warpTo": "gludio_d4",
+      "wt": 0.1,
+      "price": 1300,
+      "icon": "🌀",
+      "desc": "글루디오 던전 4층 즉시 이동"
+    },
+    "scr_gd5": {
+      "id": "scr_gd5",
+      "name": "본던 5층 이동 주문서",
+      "type": "scroll",
+      "warpTo": "gludio_d5",
+      "wt": 0.1,
+      "price": 1600,
+      "icon": "🌀",
+      "desc": "글루디오 던전 5층 즉시 이동"
+    },
+    "scr_gd6": {
+      "id": "scr_gd6",
+      "name": "본던 6층 이동 주문서",
+      "type": "scroll",
+      "warpTo": "gludio_d6",
+      "wt": 0.1,
+      "price": 2000,
+      "icon": "🌀",
+      "desc": "글루디오 던전 6층 즉시 이동"
+    },
+    "scr_gd7": {
+      "id": "scr_gd7",
+      "name": "본던 7층 이동 주문서",
+      "type": "scroll",
+      "warpTo": "gludio_d7",
+      "wt": 0.1,
+      "price": 2500,
+      "icon": "🌀",
+      "desc": "글루디오 던전 7층(데스방) 즉시 이동"
+    },
+    "bk_shield": {
+      "id": "bk_shield",
+      "name": "마법서 (실드)",
+      "type": "book",
+      "spellId": "sp_shield",
+      "wt": 1,
+      "price": 1500,
+      "icon": "📘",
+      "desc": "1단계 실드 습득"
+    },
+    "bk_enwep": {
+      "id": "bk_enwep",
+      "name": "마법서 (인챈트 웨폰)",
+      "type": "book",
+      "spellId": "sp_enwep",
+      "wt": 1,
+      "price": 4200,
+      "icon": "📘",
+      "desc": "2단계 인챈트 웨폰 습득"
+    },
+    "bk_gheal": {
+      "id": "bk_gheal",
+      "name": "마법서 (그레이터 힐)",
+      "type": "book",
+      "spellId": "sp_gheal",
+      "wt": 1,
+      "price": 15000,
+      "icon": "📗",
+      "desc": "5단계 그레이터 힐 습득"
+    },
+    "bk_haste": {
+      "id": "bk_haste",
+      "name": "마법서 (헤이스트)",
+      "type": "book",
+      "spellId": "sp_haste",
+      "wt": 1,
+      "price": 21000,
+      "icon": "📗",
+      "desc": "5단계 헤이스트 습득"
+    },
+    "bk_erupt": {
+      "id": "bk_erupt",
+      "name": "마법서 (이럽션)",
+      "type": "book",
+      "spellId": "sp_erupt",
+      "wt": 1,
+      "price": 26000,
+      "icon": "📙",
+      "desc": "6단계 이럽션 습득"
+    },
+    "bk_turn": {
+      "id": "bk_turn",
+      "name": "마법서 (턴 언데드)",
+      "type": "book",
+      "spellId": "sp_turn",
+      "wt": 1,
+      "price": 30000,
+      "icon": "📙",
+      "desc": "6단계 턴 언데드 습득"
+    },
+    "bk_fheal": {
+      "id": "bk_fheal",
+      "name": "마법서 (풀 힐)",
+      "type": "book",
+      "spellId": "sp_fheal",
+      "wt": 1,
+      "price": 65000,
+      "icon": "📕",
+      "desc": "8단계 풀 힐 습득 (언데드 폭딜!)"
+    },
+    "bk_meteor": {
+      "id": "bk_meteor",
+      "name": "마법서 (미티어 스트라이크)",
+      "type": "book",
+      "spellId": "sp_meteor",
+      "wt": 1.5,
+      "price": 180000,
+      "icon": "📕",
+      "mythic": true,
+      "desc": "10단계 미티어 스트라이크 습득"
+    },
+    "wp_longsword": {
+      "id": "wp_longsword",
+      "name": "롱소드",
+      "type": "equip",
+      "slot": "weapon",
+      "cls": [
+        "knight",
+        "prince"
+      ],
+      "sDmg": 8,
+      "lDmg": 10,
+      "safe": 6,
+      "wt": 14,
+      "tier": 1,
+      "price": 1200,
+      "icon": "🗡"
+    },
+    "wp_rapier": {
+      "id": "wp_rapier",
+      "name": "레이피어",
+      "type": "equip",
+      "slot": "weapon",
+      "cls": [
+        "knight",
+        "prince"
+      ],
+      "sDmg": 11,
+      "lDmg": 6,
+      "undeadBonus": 10,
+      "safe": 6,
+      "wt": 12,
+      "tier": 2,
+      "price": 6500,
+      "icon": "🗡",
+      "note": "11/6 · 은재질(언데드 추타)"
+    },
+    "wp_damascus": {
+      "id": "wp_damascus",
+      "name": "다마스커스 검",
+      "type": "equip",
+      "slot": "weapon",
+      "cls": [
+        "knight",
+        "prince"
+      ],
+      "sDmg": 10,
+      "lDmg": 11,
+      "unbreakable": true,
+      "safe": 6,
+      "wt": 16,
+      "tier": 3,
+      "price": 18000,
+      "icon": "⚔",
+      "note": "10/11 · 비손상 국민검"
+    },
+    "wp_katana": {
+      "id": "wp_katana",
+      "name": "일본도",
+      "type": "equip",
+      "slot": "weapon",
+      "cls": [
+        "knight",
+        "prince"
+      ],
+      "sDmg": 10,
+      "lDmg": 12,
+      "hit": 2,
+      "crit": 4,
+      "safe": 6,
+      "wt": 15,
+      "tier": 4,
+      "price": 38000,
+      "icon": "⚔",
+      "note": "10/12 · 1.63 최강 사냥검"
+    },
+    "wp_2hand": {
+      "id": "wp_2hand",
+      "name": "양손검",
+      "type": "equip",
+      "slot": "weapon",
+      "cls": [
+        "knight",
+        "prince"
+      ],
+      "sDmg": 14,
+      "lDmg": 18,
+      "safe": 6,
+      "wt": 24,
+      "tier": 4,
+      "price": 42000,
+      "icon": "⚔",
+      "note": "14/18 · 큰 몹(킹버그/보스) 특화!"
+    },
+    "wp_ssang": {
+      "id": "wp_ssang",
+      "name": "싸울아비 장검",
+      "type": "equip",
+      "slot": "weapon",
+      "cls": [
+        "knight",
+        "prince"
+      ],
+      "sDmg": 16,
+      "lDmg": 10,
+      "crit": 6,
+      "safe": 6,
+      "wt": 18,
+      "tier": 5,
+      "price": 95000,
+      "icon": "⚔",
+      "note": "16/10 · 작은 몹 & PK 최강"
+    },
+    "wp_dk_flame": {
+      "id": "wp_dk_flame",
+      "name": "데스나이트의 불검",
+      "type": "equip",
+      "slot": "weapon",
+      "cls": [
+        "knight",
+        "prince"
+      ],
+      "sDmg": 18,
+      "lDmg": 16,
+      "crit": 10,
+      "unbreakable": true,
+      "fireProc": true,
+      "safe": 6,
+      "wt": 18,
+      "tier": 6,
+      "price": 420000,
+      "icon": "🔥",
+      "mythic": true,
+      "note": "18/16 · 비손상 · 헬파이어"
+    },
+    "wp_elven_bow": {
+      "id": "wp_elven_bow",
+      "name": "요정족 활",
+      "type": "equip",
+      "slot": "weapon",
+      "cls": [
+        "elf"
+      ],
+      "sDmg": 9,
+      "lDmg": 9,
+      "crit": 3,
+      "unbreakable": true,
+      "safe": 6,
+      "wt": 10,
+      "tier": 1,
+      "price": 1500,
+      "icon": "🏹",
+      "note": "9/9 · 원거리"
+    },
+    "wp_crossbow": {
+      "id": "wp_crossbow",
+      "name": "크로스보우",
+      "type": "equip",
+      "slot": "weapon",
+      "cls": [
+        "elf"
+      ],
+      "sDmg": 14,
+      "lDmg": 13,
+      "crit": 5,
+      "undeadBonus": 6,
+      "unbreakable": true,
+      "safe": 6,
+      "wt": 12,
+      "tier": 3,
+      "price": 18000,
+      "icon": "🏹",
+      "note": "14/13 · 은화살 언데드 추타"
+    },
+    "wp_moonbow": {
+      "id": "wp_moonbow",
+      "name": "달의 장궁",
+      "type": "equip",
+      "slot": "weapon",
+      "cls": [
+        "elf"
+      ],
+      "sDmg": 22,
+      "lDmg": 20,
+      "crit": 11,
+      "unbreakable": true,
+      "fireProc": true,
+      "safe": 6,
+      "wt": 12,
+      "tier": 6,
+      "price": 380000,
+      "icon": "🌙",
+      "mythic": true,
+      "note": "22/20 · 달빛 화살"
+    },
+    "wp_mana_staff": {
+      "id": "wp_mana_staff",
+      "name": "마나의 지팡이",
+      "type": "equip",
+      "slot": "weapon",
+      "cls": [
+        "wizard"
+      ],
+      "sDmg": 7,
+      "lDmg": 7,
+      "sp": 4,
+      "mpDrain": 5,
+      "unbreakable": true,
+      "safe": 6,
+      "wt": 10,
+      "tier": 2,
+      "price": 12000,
+      "icon": "🪄",
+      "note": "타격 시 MP 흡수!"
+    },
+    "wp_power_stf": {
+      "id": "wp_power_stf",
+      "name": "힘의 지팡이",
+      "type": "equip",
+      "slot": "weapon",
+      "cls": [
+        "wizard"
+      ],
+      "sDmg": 12,
+      "lDmg": 12,
+      "sp": 7,
+      "mpDrain": 3,
+      "unbreakable": true,
+      "safe": 6,
+      "wt": 12,
+      "tier": 3,
+      "price": 28000,
+      "icon": "🔮"
+    },
+    "wp_bapho_stf": {
+      "id": "wp_bapho_stf",
+      "name": "바포메트의 지팡이",
+      "type": "equip",
+      "slot": "weapon",
+      "cls": [
+        "wizard"
+      ],
+      "sDmg": 18,
+      "lDmg": 18,
+      "sp": 13,
+      "mpDrain": 6,
+      "unbreakable": true,
+      "fireProc": true,
+      "safe": 6,
+      "wt": 12,
+      "tier": 6,
+      "price": 360000,
+      "icon": "🔥",
+      "mythic": true,
+      "note": "이럽션 마법 발동!"
+    },
+    "ar_tshirt": {
+      "id": "ar_tshirt",
+      "name": "티셔츠",
+      "type": "equip",
+      "slot": "tshirt",
+      "ac": 1,
+      "safe": 4,
+      "wt": 4,
+      "tier": 1,
+      "price": 1500,
+      "icon": "👕"
+    },
+    "ar_helm_kn": {
+      "id": "ar_helm_kn",
+      "name": "기사의 면갑",
+      "type": "equip",
+      "slot": "helm",
+      "ac": 3,
+      "safe": 4,
+      "wt": 8,
+      "tier": 2,
+      "price": 4200,
+      "icon": "⛑"
+    },
+    "ar_helm_mr": {
+      "id": "ar_helm_mr",
+      "name": "마법 방어 투구 (마투)",
+      "type": "equip",
+      "slot": "helm",
+      "ac": 4,
+      "mr": 10,
+      "safe": 4,
+      "wt": 7,
+      "tier": 3,
+      "price": 19000,
+      "icon": "⛑",
+      "note": "MR +10%"
+    },
+    "ar_helm_dk": {
+      "id": "ar_helm_dk",
+      "name": "데스나이트의 투구",
+      "type": "equip",
+      "slot": "helm",
+      "ac": 7,
+      "maxHp": 85,
+      "safe": 4,
+      "wt": 9,
+      "tier": 6,
+      "price": 180000,
+      "icon": "💀",
+      "mythic": true
+    },
+    "ar_arm_scale": {
+      "id": "ar_arm_scale",
+      "name": "미늘 갑옷",
+      "type": "equip",
+      "slot": "armor",
+      "ac": 5,
+      "safe": 4,
+      "wt": 18,
+      "tier": 2,
+      "price": 6500,
+      "icon": "🛡"
+    },
+    "ar_arm_bronze": {
+      "id": "ar_arm_bronze",
+      "name": "청동 판금 갑옷",
+      "type": "equip",
+      "slot": "armor",
+      "ac": 6,
+      "safe": 4,
+      "wt": 20,
+      "tier": 3,
+      "price": 14000,
+      "icon": "🛡",
+      "note": "스파토이 드랍 클래식 갑옷!"
+    },
+    "ar_arm_elven": {
+      "id": "ar_arm_elven",
+      "name": "요정족 사슬 갑옷",
+      "type": "equip",
+      "slot": "armor",
+      "ac": 5,
+      "safe": 6,
+      "wt": 14,
+      "tier": 3,
+      "price": 11000,
+      "icon": "🛡",
+      "note": "안전 +6!"
+    },
+    "ar_arm_bapho": {
+      "id": "ar_arm_bapho",
+      "name": "바포메트의 갑옷",
+      "type": "equip",
+      "slot": "armor",
+      "ac": 11,
+      "maxHp": 110,
+      "safe": 4,
+      "wt": 16,
+      "tier": 5,
+      "price": 145000,
+      "icon": "👹",
+      "mythic": true
+    },
+    "ar_arm_dk": {
+      "id": "ar_arm_dk",
+      "name": "데스나이트의 갑옷",
+      "type": "equip",
+      "slot": "armor",
+      "ac": 13,
+      "maxHp": 165,
+      "atkBonus": 3,
+      "safe": 4,
+      "wt": 18,
+      "tier": 6,
+      "price": 280000,
+      "icon": "💀",
+      "mythic": true
+    },
+    "ar_clk_prot": {
+      "id": "ar_clk_prot",
+      "name": "보호 망토 (보망)",
+      "type": "equip",
+      "slot": "cloak",
+      "ac": 3,
+      "safe": 4,
+      "wt": 5,
+      "tier": 1,
+      "price": 4200,
+      "icon": "🧥"
+    },
+    "ar_clk_mr": {
+      "id": "ar_clk_mr",
+      "name": "마법 망토 (마망)",
+      "type": "equip",
+      "slot": "cloak",
+      "ac": 4,
+      "mr": 15,
+      "safe": 4,
+      "wt": 5,
+      "tier": 3,
+      "price": 22000,
+      "icon": "🧥",
+      "note": "MR +15%"
+    },
+    "ar_clk_inv": {
+      "id": "ar_clk_inv",
+      "name": "투명 망토 (투망)",
+      "type": "equip",
+      "slot": "cloak",
+      "ac": 6,
+      "crit": 5,
+      "safe": 4,
+      "wt": 4,
+      "tier": 6,
+      "price": 220000,
+      "icon": "👻",
+      "mythic": true
+    },
+    "ar_shd_elven": {
+      "id": "ar_shd_elven",
+      "name": "요정족 방패",
+      "type": "equip",
+      "slot": "shield",
+      "ac": 3,
+      "safe": 6,
+      "wt": 8,
+      "tier": 2,
+      "price": 7500,
+      "icon": "🔰",
+      "note": "안전 +6!"
+    },
+    "ar_shd_refl": {
+      "id": "ar_shd_refl",
+      "name": "반사 방패",
+      "type": "equip",
+      "slot": "shield",
+      "ac": 5,
+      "dr": 3,
+      "safe": 4,
+      "wt": 10,
+      "tier": 4,
+      "price": 58000,
+      "icon": "🔰"
+    },
+    "ar_glv_pow": {
+      "id": "ar_glv_pow",
+      "name": "파워 글로브",
+      "type": "equip",
+      "slot": "gloves",
+      "ac": 2,
+      "atkBonus": 3,
+      "safe": 4,
+      "wt": 5,
+      "tier": 4,
+      "price": 46000,
+      "icon": "🧤",
+      "note": "STR +2!"
+    },
+    "ar_bts_steel": {
+      "id": "ar_bts_steel",
+      "name": "강철 부츠",
+      "type": "equip",
+      "slot": "boots",
+      "ac": 3,
+      "safe": 4,
+      "wt": 7,
+      "tier": 2,
+      "price": 6500,
+      "icon": "🥾"
+    },
+    "ar_bts_dk": {
+      "id": "ar_bts_dk",
+      "name": "데스나이트의 부츠",
+      "type": "equip",
+      "slot": "boots",
+      "ac": 6,
+      "maxHp": 60,
+      "safe": 4,
+      "wt": 8,
+      "tier": 5,
+      "price": 135000,
+      "icon": "🥾",
+      "mythic": true
+    },
+    "ar_rng_morph": {
+      "id": "ar_rng_morph",
+      "name": "변신 조종 반지 (변반)",
+      "type": "equip",
+      "slot": "ring",
+      "ac": 2,
+      "atkBonus": 2,
+      "crit": 3,
+      "safe": 0,
+      "wt": 2,
+      "tier": 5,
+      "price": 120000,
+      "icon": "💍",
+      "note": "전 변신 해금!"
+    },
+    "ar_helm_skeleton": {
+      "id": "ar_helm_skeleton",
+      "name": "해골 투구",
+      "slot": "helm",
+      "ac": 2,
+      "price": 1500,
+      "mythic": false,
+      "wt": 6,
+      "tier": 2,
+      "safe": 4,
+      "type": "equip",
+      "dropOnly": true,
+      "icon": "🛡"
+    },
+    "ar_shd_skeleton": {
+      "id": "ar_shd_skeleton",
+      "name": "해골 방패",
+      "slot": "shield",
+      "ac": 2,
+      "price": 1500,
+      "mythic": false,
+      "wt": 6,
+      "tier": 2,
+      "safe": 4,
+      "type": "equip",
+      "dropOnly": true,
+      "icon": "🛡"
+    },
+    "ar_arm_skeleton": {
+      "id": "ar_arm_skeleton",
+      "name": "해골 갑옷",
+      "slot": "armor",
+      "ac": 4,
+      "price": 3500,
+      "mythic": false,
+      "wt": 6,
+      "tier": 2,
+      "safe": 4,
+      "type": "equip",
+      "dropOnly": true,
+      "icon": "🛡"
+    },
+    "wp_dark_knight": {
+      "id": "wp_dark_knight",
+      "name": "흑기사의 검",
+      "type": "equip",
+      "slot": "weapon",
+      "cls": [
+        "knight",
+        "prince"
+      ],
+      "sDmg": 14,
+      "lDmg": 12,
+      "safe": 6,
+      "wt": 17,
+      "tier": 4,
+      "price": 30000,
+      "dropOnly": true,
+      "icon": "⚔"
+    },
+    "ar_arm_dark_knight": {
+      "id": "ar_arm_dark_knight",
+      "name": "흑기사의 갑옷",
+      "slot": "armor",
+      "ac": 8,
+      "price": 35000,
+      "mythic": false,
+      "wt": 6,
+      "tier": 2,
+      "safe": 4,
+      "type": "equip",
+      "dropOnly": true,
+      "icon": "🛡"
+    },
+    "ar_shd_dark_knight": {
+      "id": "ar_shd_dark_knight",
+      "name": "흑기사의 방패",
+      "slot": "shield",
+      "ac": 4,
+      "price": 15000,
+      "mythic": false,
+      "wt": 6,
+      "tier": 2,
+      "safe": 4,
+      "type": "equip",
+      "dropOnly": true,
+      "icon": "🛡"
+    },
+    "ar_glv_dk": {
+      "id": "ar_glv_dk",
+      "name": "데스나이트의 장갑",
+      "slot": "gloves",
+      "ac": 6,
+      "price": 180000,
+      "mythic": true,
+      "wt": 6,
+      "tier": 6,
+      "safe": 4,
+      "type": "equip",
+      "dropOnly": true,
+      "icon": "🛡"
+    },
+    "ar_rng_tel": {
+      "id": "ar_rng_tel",
+      "name": "순간이동 조종 반지",
+      "slot": "ring",
+      "ac": 0,
+      "price": 120000,
+      "mythic": true,
+      "wt": 6,
+      "tier": 6,
+      "safe": 4,
+      "type": "equip",
+      "dropOnly": true,
+      "icon": "🛡",
+      "teleportControl": true
+    },
+    "bk_fireball": {
+      "id": "bk_fireball",
+      "name": "마법서(파이어볼)",
+      "type": "book",
+      "spellId": "sp_fireball",
+      "wt": 1,
+      "price": 12000,
+      "dropOnly": true,
+      "icon": "📕"
+    },
+    "mat_bone": {
+      "id": "mat_bone",
+      "name": "뼈조각",
+      "type": "material",
+      "wt": 0.2,
+      "price": 50,
+      "dropOnly": true,
+      "icon": "📦"
+    },
+    "mat_ghoul_claw": {
+      "id": "mat_ghoul_claw",
+      "name": "구울의 손톱",
+      "type": "material",
+      "wt": 0.2,
+      "price": 50,
+      "dropOnly": true,
+      "icon": "📦"
+    },
+    "mat_ghoul_tooth": {
+      "id": "mat_ghoul_tooth",
+      "name": "구울의 이빨",
+      "type": "material",
+      "wt": 0.2,
+      "price": 50,
+      "dropOnly": true,
+      "icon": "📦"
+    },
+    "mat_venom": {
+      "id": "mat_venom",
+      "name": "독주머니",
+      "type": "material",
+      "wt": 0.2,
+      "price": 50,
+      "dropOnly": true,
+      "icon": "📦"
+    },
+    "mat_werewolf_hide": {
+      "id": "mat_werewolf_hide",
+      "name": "늑대인간의 가죽",
+      "type": "material",
+      "wt": 0.2,
+      "price": 50,
+      "dropOnly": true,
+      "icon": "📦"
+    },
+    "scr_map_ti_village": {
+      "id": "scr_map_ti_village",
+      "name": "말하는 섬 마을 이동 주문서",
+      "type": "scroll",
+      "warpTo": "ti_village",
+      "wt": 0.1,
+      "price": 300,
+      "icon": "🌀",
+      "desc": "말하는 섬 마을 이동"
+    },
+    "scr_map_ti_field": {
+      "id": "scr_map_ti_field",
+      "name": "말하는 섬 필드 이동 주문서",
+      "type": "scroll",
+      "warpTo": "ti_field",
+      "wt": 0.1,
+      "price": 50,
+      "icon": "🌀",
+      "desc": "말하는 섬 필드 이동"
+    },
+    "scr_map_tunnel": {
+      "id": "scr_map_tunnel",
+      "name": "해저터널 (텔 불가 · 말던2↔본던7) 이동 주문서",
+      "type": "scroll",
+      "warpTo": "tunnel",
+      "wt": 0.1,
+      "price": 300,
+      "icon": "🌀",
+      "desc": "해저터널 (텔 불가 · 말던2↔본던7) 이동"
+    },
+    "scr_map_gludin": {
+      "id": "scr_map_gludin",
+      "name": "글루딘 마을 (본토) 이동 주문서",
+      "type": "scroll",
+      "warpTo": "gludin",
+      "wt": 0.1,
+      "price": 300,
+      "icon": "🌀",
+      "desc": "글루딘 마을 (본토) 이동"
+    },
+    "scr_map_gludio_field": {
+      "id": "scr_map_gludio_field",
+      "name": "글루디오 필드 이동 주문서",
+      "type": "scroll",
+      "warpTo": "gludio_field",
+      "wt": 0.1,
+      "price": 300,
+      "icon": "🌀",
+      "desc": "글루디오 필드 이동"
+    },
+    "scr_map_desert": {
+      "id": "scr_map_desert",
+      "name": "윈다우드 사막 이동 주문서",
+      "type": "scroll",
+      "warpTo": "desert",
+      "wt": 0.1,
+      "price": 300,
+      "icon": "🌀",
+      "desc": "윈다우드 사막 이동"
+    }
+  },
+  "MAPS": {
+    "ti_village": {
+      "id": "ti_village",
+      "name": "말하는 섬 마을",
+      "safe": true,
+      "dark": false,
+      "canTel": true,
+      "theme": "ti_village",
+      "baseCoord": [
+        32560,
+        32910
+      ],
+      "spawn": [
+        19,
+        20
+      ],
+      "maxMobs": 6,
+      "bossKills": 999,
+      "buildings": [
+        {
+          "x": 14,
+          "y": 14,
+          "w": 3,
+          "h": 3,
+          "roof": "#7c2d12",
+          "label": "판도라 상점"
+        },
+        {
+          "x": 22,
+          "y": 14,
+          "w": 3,
+          "h": 3,
+          "roof": "#334155",
+          "label": "도린 창고"
+        },
+        {
+          "x": 18,
+          "y": 11,
+          "w": 3,
+          "h": 2.5,
+          "roof": "#115e59",
+          "label": "말하는 섬 여관"
+        }
+      ],
+      "npcs": [
+        {
+          "id": "n_pan",
+          "name": "판도라 (잡화·상점)",
+          "role": "shop",
+          "x": 15.5,
+          "y": 18.5,
+          "body": "#7c2d12",
+          "trim": "#fbbf24",
+          "hat": "hood",
+          "shout": "물약·랜턴·이동 주문서 팝니다!"
+        },
+        {
+          "id": "n_dor",
+          "name": "도린 (창고지기)",
+          "role": "ware",
+          "x": 20.5,
+          "y": 23.5,
+          "body": "#374151",
+          "trim": "#9ca3af",
+          "hat": "hood",
+          "shout": "무게 50% 넘으면 맡기세요~"
+        },
+        {
+          "id": "n_inn",
+          "name": "시리아 (여관/회복)",
+          "role": "heal",
+          "x": 19,
+          "y": 14.5,
+          "body": "#0f766e",
+          "trim": "#5eead4",
+          "hat": "hood",
+          "shout": "무료 HP/MP 회복 + 헤이스트!"
+        },
+        {
+          "id": "n_ferry",
+          "name": "선착장 관리인",
+          "role": "ferry",
+          "to": "gludin",
+          "tx": 8,
+          "ty": 20,
+          "x": 9.5,
+          "y": 21.5,
+          "body": "#1e40af",
+          "trim": "#fde047",
+          "hat": "hood",
+          "shout": "지역 이동은 주문서를 사용하세요."
+        },
+        {
+          "id": "n_gd1",
+          "name": "말하는 섬 경비병",
+          "role": "guard",
+          "x": 13,
+          "y": 20,
+          "body": "#475569",
+          "trim": "#e2e8f0",
+          "hat": "helm",
+          "shield": true
+        }
+      ],
+      "mobs": [
+        {
+          "name": "허수아비",
+          "lv": 1,
+          "size": "small",
+          "hp": 45,
+          "atk": 0,
+          "def": 0,
+          "exp": 32,
+          "adena": [
+            10,
+            25
+          ],
+          "passive": true,
+          "maxExpLv": 5,
+          "spawnBox": [
+            26,
+            16,
+            35,
+            25
+          ],
+          "drops": [
+            [
+              "food_meat",
+              0.3
+            ],
+            [
+              "pot_red",
+              0.025
+            ]
+          ]
+        }
+      ],
+      "boss": null
+    },
+    "ti_field": {
+      "id": "ti_field",
+      "name": "말하는 섬 필드",
+      "safe": false,
+      "dark": false,
+      "canTel": true,
+      "theme": "field",
+      "baseCoord": [
+        32480,
+        32990
+      ],
+      "spawn": [
+        19,
+        8
+      ],
+      "maxMobs": 5,
+      "bossKills": 14,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "name": "오크",
+          "lv": 4,
+          "size": "small",
+          "hp": 78,
+          "atk": 8,
+          "def": 1,
+          "exp": 52,
+          "adena": [
+            25,
+            55
+          ],
+          "body": "#4d7c0f",
+          "skin": "#65a30d",
+          "hat": "hood",
+          "drops": []
+        },
+        {
+          "name": "난쟁이",
+          "lv": 6,
+          "size": "small",
+          "hp": 105,
+          "atk": 11,
+          "def": 2,
+          "exp": 75,
+          "adena": [
+            45,
+            85
+          ],
+          "body": "#78350f",
+          "trim": "#cbd5e1",
+          "hat": "helm",
+          "drops": [
+            [
+              "pot_red",
+              0.025
+            ],
+            [
+              "ar_helm_kn",
+              0.03
+            ]
+          ]
+        },
+        {
+          "name": "늑대인간",
+          "lv": 9,
+          "size": "large",
+          "hp": 165,
+          "atk": 16,
+          "def": 3,
+          "exp": 122,
+          "adena": [
+            45,
+            85
+          ],
+          "body": "#57534e",
+          "trim": "#a8a29e",
+          "hat": "hood",
+          "drops": [
+            [
+              "pot_red",
+              0.028
+            ],
+            [
+              "pot_orange",
+              0.016
+            ],
+            [
+              "pot_green",
+              0.012
+            ],
+            [
+              "bk_shield",
+              0.03
+            ]
+          ]
+        }
+      ],
+      "boss": {
+        "name": "흑기사 대장 (커츠 부하)",
+        "lv": 15,
+        "size": "small",
+        "hp": 1150,
+        "atk": 30,
+        "def": 6,
+        "exp": 950,
+        "adena": [
+          180,
+          320
+        ],
+        "body": "#1f2937",
+        "trim": "#ef4444",
+        "hat": "helm",
+        "shield": true,
+        "drops": [
+          [
+            "scr_dai",
+            0.8
+          ],
+          [
+            "scr_zel",
+            0.8
+          ],
+          [
+            "wp_rapier",
+            0.45
+          ],
+          [
+            "wp_2hand",
+            0.32
+          ],
+          [
+            "ar_arm_scale",
+            0.45
+          ],
+          [
+            "bk_enwep",
+            0.45
+          ]
+        ]
+      }
+    },
+    "ti_d1": {
+      "id": "ti_d1",
+      "name": "말하는 섬 던전 1층 (말던1)",
+      "safe": false,
+      "dark": true,
+      "canTel": true,
+      "theme": "dung",
+      "layout": "tid1",
+      "baseCoord": [
+        32720,
+        32760
+      ],
+      "spawn": [
+        19,
+        31
+      ],
+      "maxMobs": 5,
+      "bossKills": 14,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "name": "해골",
+          "lv": 8,
+          "size": "small",
+          "hp": 115,
+          "atk": 12,
+          "def": 2,
+          "exp": 84,
+          "adena": [
+            45,
+            85
+          ],
+          "undead": true,
+          "body": "#64748b",
+          "hat": "skull",
+          "drops": [
+            [
+              "pot_red",
+              0.035
+            ]
+          ]
+        },
+        {
+          "name": "구울",
+          "lv": 12,
+          "size": "small",
+          "hp": 185,
+          "atk": 18,
+          "def": 4,
+          "exp": 135,
+          "adena": [
+            50,
+            100
+          ],
+          "undead": true,
+          "body": "#15803d",
+          "skin": "#4ade80",
+          "hat": "hood",
+          "drops": [
+            [
+              "pot_orange",
+              0.025
+            ],
+            [
+              "pot_blue",
+              0.012
+            ],
+            [
+              "scr_zel",
+              0.04
+            ],
+            [
+              "scr_dai",
+              0.035
+            ],
+            [
+              "bk_gheal",
+              0.025
+            ]
+          ]
+        },
+        {
+          "name": "스파토이",
+          "lv": 16,
+          "size": "small",
+          "hp": 280,
+          "atk": 24,
+          "def": 6,
+          "exp": 215,
+          "adena": [
+            50,
+            100
+          ],
+          "undead": true,
+          "body": "#475569",
+          "trim": "#cbd5e1",
+          "hat": "skull",
+          "shield": true,
+          "drops": [
+            [
+              "pot_orange",
+              0.026
+            ],
+            [
+              "ar_arm_bronze",
+              0.055
+            ],
+            [
+              "wp_rapier",
+              0.03
+            ],
+            [
+              "bk_turn",
+              0.03
+            ]
+          ]
+        }
+      ],
+      "boss": {
+        "name": "해골 대장",
+        "lv": 18,
+        "size": "small",
+        "hp": 1400,
+        "atk": 35,
+        "def": 8,
+        "exp": 1300,
+        "adena": [
+          180,
+          320
+        ],
+        "undead": true,
+        "body": "#334155",
+        "trim": "#fbbf24",
+        "hat": "skull",
+        "drops": [
+          [
+            "scr_dai",
+            0.85
+          ],
+          [
+            "scr_zel",
+            0.85
+          ],
+          [
+            "wp_damascus",
+            0.45
+          ],
+          [
+            "bk_haste",
+            0.4
+          ],
+          [
+            "scr_morph",
+            0.7
+          ]
+        ]
+      }
+    },
+    "ti_d2": {
+      "id": "ti_d2",
+      "name": "말하는 섬 던전 2층 (바포방)",
+      "safe": false,
+      "dark": true,
+      "canTel": true,
+      "theme": "dung",
+      "layout": "tid2",
+      "baseCoord": [
+        32750,
+        32820
+      ],
+      "spawn": [
+        19,
+        31
+      ],
+      "maxMobs": 5,
+      "bossKills": 14,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "name": "웅골리언트",
+          "lv": 17,
+          "size": "large",
+          "hp": 310,
+          "atk": 26,
+          "def": 6,
+          "exp": 240,
+          "adena": [
+            50,
+            100
+          ],
+          "body": "#44403c",
+          "trim": "#a8a29e",
+          "hat": "hood",
+          "drops": [
+            [
+              "pot_orange",
+              0.03
+            ],
+            [
+              "pot_green",
+              0.014
+            ],
+            [
+              "scr_zel",
+              0.055
+            ],
+            [
+              "scr_dai",
+              0.04
+            ],
+            [
+              "ar_arm_elven",
+              0.038
+            ],
+            [
+              "ar_shd_elven",
+              0.038
+            ]
+          ]
+        },
+        {
+          "name": "버그베어",
+          "lv": 22,
+          "size": "large",
+          "hp": 480,
+          "atk": 36,
+          "def": 9,
+          "exp": 390,
+          "adena": [
+            75,
+            130
+          ],
+          "body": "#78350f",
+          "trim": "#fb923c",
+          "hat": "hood",
+          "drops": [
+            [
+              "pot_orange",
+              0.032
+            ],
+            [
+              "pot_green",
+              0.015
+            ],
+            [
+              "pot_brave",
+              0.016
+            ],
+            [
+              "scr_dai",
+              0.06
+            ],
+            [
+              "scr_zel",
+              0.055
+            ],
+            [
+              "wp_2hand",
+              0.025
+            ]
+          ]
+        }
+      ],
+      "boss": {
+        "name": "바포메트",
+        "lv": 28,
+        "size": "large",
+        "hp": 2800,
+        "atk": 55,
+        "def": 12,
+        "exp": 2800,
+        "adena": [
+          280,
+          480
+        ],
+        "body": "#7f1d1d",
+        "trim": "#fbbf24",
+        "hat": "horns",
+        "cape": "#450a0a",
+        "drops": [
+          [
+            "scr_bdai",
+            0.6
+          ],
+          [
+            "scr_bzel",
+            0.6
+          ],
+          [
+            "wp_bapho_stf",
+            0.35
+          ],
+          [
+            "ar_arm_bapho",
+            0.42
+          ],
+          [
+            "ar_rng_morph",
+            0.38
+          ],
+          [
+            "bk_erupt",
+            0.5
+          ]
+        ]
+      }
+    },
+    "tunnel": {
+      "id": "tunnel",
+      "name": "해저터널 (텔 불가 · 말던2↔본던7)",
+      "safe": false,
+      "dark": true,
+      "canTel": false,
+      "theme": "tunnel",
+      "layout": "tunnel",
+      "baseCoord": [
+        32770,
+        32740
+      ],
+      "spawn": [
+        19,
+        32
+      ],
+      "maxMobs": 4,
+      "bossKills": 999,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "name": "크랩맨",
+          "lv": 23,
+          "size": "large",
+          "hp": 510,
+          "atk": 38,
+          "def": 10,
+          "exp": 420,
+          "adena": [
+            100,
+            175
+          ],
+          "body": "#0e7490",
+          "trim": "#67e8f9",
+          "hat": "hood",
+          "drops": [
+            [
+              "pot_orange",
+              0.032
+            ],
+            [
+              "ar_arm_scale",
+              0.04
+            ]
+          ]
+        },
+        {
+          "name": "셀로브",
+          "lv": 25,
+          "size": "large",
+          "hp": 590,
+          "atk": 42,
+          "def": 11,
+          "exp": 490,
+          "adena": [
+            100,
+            175
+          ],
+          "body": "#3f3f46",
+          "trim": "#a1a1aa",
+          "hat": "hood",
+          "drops": [
+            [
+              "pot_clear",
+              0.022
+            ],
+            [
+              "ar_clk_mr",
+              0.038
+            ],
+            [
+              "scr_zel",
+              0.05
+            ]
+          ]
+        }
+      ],
+      "boss": null
+    },
+    "gludin": {
+      "id": "gludin",
+      "name": "글루딘 마을 (본토)",
+      "safe": true,
+      "dark": false,
+      "canTel": true,
+      "theme": "gludin",
+      "baseCoord": [
+        32610,
+        32785
+      ],
+      "spawn": [
+        10,
+        20
+      ],
+      "maxMobs": 0,
+      "bossKills": 999,
+      "buildings": [
+        {
+          "x": 16,
+          "y": 14,
+          "w": 3.5,
+          "h": 3,
+          "roof": "#7c2d12",
+          "label": "글루딘 잡화점"
+        },
+        {
+          "x": 23,
+          "y": 14,
+          "w": 3.5,
+          "h": 3,
+          "roof": "#334155",
+          "label": "글루딘 창고"
+        }
+      ],
+      "npcs": [
+        {
+          "id": "g_pan",
+          "name": "글루딘 상인",
+          "role": "shop",
+          "x": 17.5,
+          "y": 17.5,
+          "body": "#7c2d12",
+          "trim": "#fbbf24",
+          "hat": "hood",
+          "shout": "던전 이동 주문서·물약 팝니다!"
+        },
+        {
+          "id": "g_dor",
+          "name": "글루딘 창고지기",
+          "role": "ware",
+          "x": 23.5,
+          "y": 14.5,
+          "body": "#374151",
+          "trim": "#9ca3af",
+          "hat": "hood"
+        },
+        {
+          "id": "g_inn",
+          "name": "글루딘 여관주인",
+          "role": "heal",
+          "x": 20,
+          "y": 15,
+          "body": "#0f766e",
+          "trim": "#5eead4",
+          "hat": "hood"
+        },
+        {
+          "id": "g_ferry",
+          "name": "선착장 관리인",
+          "role": "ferry",
+          "to": "ti_village",
+          "tx": 9,
+          "ty": 20,
+          "x": 7,
+          "y": 20,
+          "body": "#1e40af",
+          "trim": "#fde047",
+          "hat": "hood",
+          "shout": "지역 이동은 주문서를 사용하세요."
+        }
+      ],
+      "mobs": [],
+      "boss": null
+    },
+    "gludio_field": {
+      "id": "gludio_field",
+      "name": "글루디오 필드",
+      "safe": false,
+      "dark": false,
+      "canTel": true,
+      "theme": "gfield",
+      "baseCoord": [
+        32690,
+        32785
+      ],
+      "spawn": [
+        8,
+        20
+      ],
+      "maxMobs": 6,
+      "bossKills": 15,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "name": "고블린",
+          "lv": 7,
+          "size": "small",
+          "hp": 110,
+          "atk": 12,
+          "def": 2,
+          "exp": 78,
+          "adena": [
+            45,
+            85
+          ],
+          "body": "#365314",
+          "drops": []
+        },
+        {
+          "name": "코볼트",
+          "lv": 10,
+          "size": "small",
+          "hp": 145,
+          "atk": 15,
+          "def": 3,
+          "exp": 112,
+          "adena": [
+            50,
+            100
+          ],
+          "body": "#78350f",
+          "drops": []
+        },
+        {
+          "name": "놀",
+          "lv": 13,
+          "size": "small",
+          "hp": 210,
+          "atk": 20,
+          "def": 4,
+          "exp": 160,
+          "adena": [
+            50,
+            100
+          ],
+          "body": "#57534e",
+          "drops": [
+            [
+              "pot_red",
+              0.028
+            ],
+            [
+              "pot_green",
+              0.01
+            ],
+            [
+              "ar_bts_steel",
+              0.03
+            ]
+          ]
+        },
+        {
+          "name": "홉고블린",
+          "lv": 15,
+          "size": "small",
+          "hp": 255,
+          "atk": 23,
+          "def": 5,
+          "exp": 195,
+          "adena": [
+            50,
+            100
+          ],
+          "body": "#7f1d1d",
+          "drops": [
+            [
+              "pot_orange",
+              0.024
+            ],
+            [
+              "pot_green",
+              0.012
+            ],
+            [
+              "bk_enwep",
+              0.03
+            ]
+          ]
+        }
+      ],
+      "boss": {
+        "name": "커츠",
+        "lv": 32,
+        "size": "large",
+        "hp": 3800,
+        "atk": 70,
+        "def": 14,
+        "exp": 4200,
+        "adena": [
+          280,
+          480
+        ],
+        "drops": [
+          [
+            "scr_bdai",
+            0.7
+          ],
+          [
+            "scr_bzel",
+            0.7
+          ],
+          [
+            "wp_katana",
+            0.45
+          ],
+          [
+            "wp_2hand",
+            0.45
+          ],
+          [
+            "ar_helm_mr",
+            0.45
+          ],
+          [
+            "ar_clk_mr",
+            0.4
+          ]
+        ]
+      }
+    },
+    "desert": {
+      "id": "desert",
+      "name": "윈다우드 사막",
+      "safe": false,
+      "dark": false,
+      "canTel": true,
+      "theme": "desert",
+      "baseCoord": [
+        32760,
+        33150
+      ],
+      "spawn": [
+        19,
+        7
+      ],
+      "maxMobs": 6,
+      "bossKills": 15,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "name": "스콜피온",
+          "lv": 16,
+          "size": "small",
+          "hp": 290,
+          "atk": 25,
+          "def": 6,
+          "exp": 225,
+          "adena": [
+            50,
+            100
+          ],
+          "drops": [
+            [
+              "pot_orange",
+              0.028
+            ],
+            [
+              "pot_brave",
+              0.012
+            ],
+            [
+              "ar_bts_steel",
+              0.03
+            ]
+          ]
+        },
+        {
+          "name": "코카트리스",
+          "lv": 20,
+          "size": "large",
+          "hp": 420,
+          "atk": 33,
+          "def": 8,
+          "exp": 340,
+          "adena": [
+            75,
+            130
+          ],
+          "drops": [
+            [
+              "pot_orange",
+              0.03
+            ],
+            [
+              "ar_clk_mr",
+              0.035
+            ],
+            [
+              "wp_crossbow",
+              0.03
+            ]
+          ]
+        },
+        {
+          "name": "바실리스크",
+          "lv": 24,
+          "size": "large",
+          "hp": 560,
+          "atk": 42,
+          "def": 10,
+          "exp": 480,
+          "adena": [
+            100,
+            175
+          ],
+          "drops": [
+            [
+              "pot_clear",
+              0.024
+            ],
+            [
+              "scr_zel",
+              0.045
+            ],
+            [
+              "ar_arm_elven",
+              0.038
+            ],
+            [
+              "ar_helm_mr",
+              0.03
+            ]
+          ]
+        }
+      ],
+      "boss": {
+        "name": "오우거",
+        "lv": 30,
+        "size": "large",
+        "hp": 3200,
+        "atk": 62,
+        "def": 13,
+        "exp": 3500,
+        "adena": [
+          280,
+          480
+        ],
+        "drops": [
+          [
+            "scr_bdai",
+            0.65
+          ],
+          [
+            "scr_bzel",
+            0.65
+          ],
+          [
+            "ar_glv_pow",
+            0.5
+          ],
+          [
+            "wp_2hand",
+            0.45
+          ],
+          [
+            "pot_brave",
+            0.09
+          ]
+        ]
+      }
+    },
+    "ant_d1": {
+      "id": "ant_d1",
+      "name": "사던 1층",
+      "safe": false,
+      "dark": true,
+      "canTel": true,
+      "theme": "ant",
+      "layout": "ant1",
+      "baseCoord": [
+        32790,
+        32795
+      ],
+      "spawn": [
+        19,
+        8
+      ],
+      "maxMobs": 26,
+      "bossKills": 999,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "id": "skeleton",
+          "name": "해골",
+          "level": 10,
+          "hp": 100,
+          "min_atk": 8,
+          "max_atk": 12,
+          "ac": 5,
+          "mr": 0,
+          "exp": 101,
+          "is_undead": true,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ],
+            [
+              "ar_shd_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton",
+          "lv": 10,
+          "atk": 12,
+          "def": -5,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            30,
+            60
+          ]
+        },
+        {
+          "id": "skeleton_archer",
+          "name": "해골궁수",
+          "level": 12,
+          "hp": 90,
+          "min_atk": 10,
+          "max_atk": 15,
+          "ac": 6,
+          "mr": 0,
+          "exp": 145,
+          "is_undead": true,
+          "is_boss": false,
+          "attack_type": "ranged",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "arrow",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton_archer",
+          "lv": 12,
+          "atk": 15,
+          "def": -6,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            36,
+            72
+          ]
+        },
+        {
+          "id": "shelob",
+          "name": "셀로브",
+          "level": 20,
+          "hp": 240,
+          "min_atk": 20,
+          "max_atk": 28,
+          "ac": -2,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": false,
+          "is_boss": false,
+          "is_aggressive": true,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "mat_venom",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.1
+            ],
+            [
+              "scr_zel",
+              0.001
+            ]
+          ],
+          "monsterId": "shelob",
+          "lv": 20,
+          "atk": 28,
+          "def": 2,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            60,
+            120
+          ]
+        },
+        {
+          "id": "werewolf",
+          "name": "늑대인간",
+          "level": 18,
+          "hp": 180,
+          "min_atk": 16,
+          "max_atk": 24,
+          "ac": 2,
+          "mr": 5,
+          "exp": 325,
+          "is_undead": false,
+          "is_boss": false,
+          "is_aggressive": true,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_green",
+              0.1
+            ],
+            [
+              "mat_werewolf_hide",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.015
+            ]
+          ],
+          "monsterId": "werewolf",
+          "lv": 18,
+          "atk": 24,
+          "def": -2,
+          "undead": false,
+          "size": "small",
+          "adena": [
+            54,
+            108
+          ]
+        }
+      ],
+      "boss": null,
+      "floorRule": {
+        "floor": 1,
+        "name": "사던 1층",
+        "spawns": [
+          {
+            "monster_id": "skeleton",
+            "count": 8,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "skeleton_archer",
+            "count": 6,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "shelob",
+            "count": 6,
+            "respawn_sec": 35
+          },
+          {
+            "monster_id": "werewolf",
+            "count": 6,
+            "respawn_sec": 35
+          }
+        ]
+      }
+    },
+    "ant_d2": {
+      "id": "ant_d2",
+      "name": "사던 2층",
+      "safe": false,
+      "dark": true,
+      "canTel": true,
+      "theme": "ant",
+      "layout": "ant2",
+      "baseCoord": [
+        32830,
+        32820
+      ],
+      "spawn": [
+        19,
+        8
+      ],
+      "maxMobs": 22,
+      "bossKills": 999,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "id": "skeleton",
+          "name": "해골",
+          "level": 10,
+          "hp": 100,
+          "min_atk": 8,
+          "max_atk": 12,
+          "ac": 5,
+          "mr": 0,
+          "exp": 101,
+          "is_undead": true,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ],
+            [
+              "ar_shd_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton",
+          "lv": 10,
+          "atk": 12,
+          "def": -5,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            30,
+            60
+          ]
+        },
+        {
+          "id": "skeleton_archer",
+          "name": "해골궁수",
+          "level": 12,
+          "hp": 90,
+          "min_atk": 10,
+          "max_atk": 15,
+          "ac": 6,
+          "mr": 0,
+          "exp": 145,
+          "is_undead": true,
+          "is_boss": false,
+          "attack_type": "ranged",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "arrow",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton_archer",
+          "lv": 12,
+          "atk": 15,
+          "def": -6,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            36,
+            72
+          ]
+        },
+        {
+          "id": "ghoul",
+          "name": "구울",
+          "level": 20,
+          "hp": 220,
+          "min_atk": 18,
+          "max_atk": 26,
+          "ac": 0,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": true,
+          "is_boss": false,
+          "special_effect": "paralysis_poison",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_ghoul_claw",
+              0.1
+            ],
+            [
+              "mat_ghoul_tooth",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.015
+            ]
+          ],
+          "monsterId": "ghoul",
+          "lv": 20,
+          "atk": 26,
+          "def": 0,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            60,
+            120
+          ]
+        }
+      ],
+      "boss": null,
+      "floorRule": {
+        "floor": 2,
+        "name": "사던 2층",
+        "spawns": [
+          {
+            "monster_id": "skeleton",
+            "count": 8,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "skeleton_archer",
+            "count": 6,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "ghoul",
+            "count": 8,
+            "respawn_sec": 35
+          }
+        ]
+      }
+    },
+    "ant_d3": {
+      "id": "ant_d3",
+      "name": "사던 3층",
+      "safe": false,
+      "dark": true,
+      "canTel": true,
+      "theme": "ant",
+      "layout": "ant1",
+      "baseCoord": [
+        32850,
+        32840
+      ],
+      "spawn": [
+        19,
+        8
+      ],
+      "maxMobs": 27,
+      "bossKills": 999,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "id": "skeleton",
+          "name": "해골",
+          "level": 10,
+          "hp": 100,
+          "min_atk": 8,
+          "max_atk": 12,
+          "ac": 5,
+          "mr": 0,
+          "exp": 101,
+          "is_undead": true,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ],
+            [
+              "ar_shd_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton",
+          "lv": 10,
+          "atk": 12,
+          "def": -5,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            30,
+            60
+          ]
+        },
+        {
+          "id": "skeleton_archer",
+          "name": "해골궁수",
+          "level": 12,
+          "hp": 90,
+          "min_atk": 10,
+          "max_atk": 15,
+          "ac": 6,
+          "mr": 0,
+          "exp": 145,
+          "is_undead": true,
+          "is_boss": false,
+          "attack_type": "ranged",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "arrow",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton_archer",
+          "lv": 12,
+          "atk": 15,
+          "def": -6,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            36,
+            72
+          ]
+        },
+        {
+          "id": "ghoul",
+          "name": "구울",
+          "level": 20,
+          "hp": 220,
+          "min_atk": 18,
+          "max_atk": 26,
+          "ac": 0,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": true,
+          "is_boss": false,
+          "special_effect": "paralysis_poison",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_ghoul_claw",
+              0.1
+            ],
+            [
+              "mat_ghoul_tooth",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.015
+            ]
+          ],
+          "monsterId": "ghoul",
+          "lv": 20,
+          "atk": 26,
+          "def": 0,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            60,
+            120
+          ]
+        },
+        {
+          "id": "bugbear",
+          "name": "버그베어",
+          "level": 26,
+          "hp": 380,
+          "min_atk": 30,
+          "max_atk": 42,
+          "ac": -8,
+          "mr": 15,
+          "exp": 677,
+          "is_undead": false,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "pot_brave",
+              0.1
+            ],
+            [
+              "scr_tel",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.015
+            ],
+            [
+              "scr_zel",
+              0.015
+            ]
+          ],
+          "monsterId": "bugbear",
+          "lv": 26,
+          "atk": 42,
+          "def": 8,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            78,
+            156
+          ]
+        }
+      ],
+      "boss": null,
+      "floorRule": {
+        "floor": 3,
+        "name": "사던 3층",
+        "note": "사던 2층과 동일 + 버그베어 추가",
+        "spawns": [
+          {
+            "monster_id": "skeleton",
+            "count": 7,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "skeleton_archer",
+            "count": 6,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "ghoul",
+            "count": 8,
+            "respawn_sec": 35
+          },
+          {
+            "monster_id": "bugbear",
+            "count": 6,
+            "respawn_sec": 45
+          }
+        ]
+      }
+    },
+    "ant_d4": {
+      "id": "ant_d4",
+      "name": "사던 4층 (흑기사대장)",
+      "safe": false,
+      "dark": true,
+      "canTel": true,
+      "theme": "ant",
+      "layout": "ant2",
+      "baseCoord": [
+        32870,
+        32860
+      ],
+      "spawn": [
+        19,
+        8
+      ],
+      "maxMobs": 20,
+      "bossKills": 14,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "id": "bugbear",
+          "name": "버그베어",
+          "level": 26,
+          "hp": 380,
+          "min_atk": 30,
+          "max_atk": 42,
+          "ac": -8,
+          "mr": 15,
+          "exp": 677,
+          "is_undead": false,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "pot_brave",
+              0.1
+            ],
+            [
+              "scr_tel",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.015
+            ],
+            [
+              "scr_zel",
+              0.015
+            ]
+          ],
+          "monsterId": "bugbear",
+          "lv": 26,
+          "atk": 42,
+          "def": 8,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            78,
+            156
+          ]
+        },
+        {
+          "id": "king_bugbear",
+          "name": "킹버그베어",
+          "level": 34,
+          "hp": 680,
+          "min_atk": 45,
+          "max_atk": 62,
+          "ac": -15,
+          "mr": 25,
+          "exp": 1157,
+          "is_undead": false,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_clear",
+              0.1
+            ],
+            [
+              "pot_brave",
+              0.1
+            ],
+            [
+              "scr_btel",
+              0.1
+            ],
+            [
+              "wp_2hand",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.035
+            ],
+            [
+              "scr_zel",
+              0.035
+            ]
+          ],
+          "monsterId": "king_bugbear",
+          "lv": 34,
+          "atk": 62,
+          "def": 15,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            102,
+            204
+          ]
+        },
+        {
+          "id": "cerberus",
+          "name": "켈베로스",
+          "level": 29,
+          "hp": 450,
+          "min_atk": 34,
+          "max_atk": 48,
+          "ac": -10,
+          "mr": 20,
+          "exp": 842,
+          "is_undead": false,
+          "is_boss": false,
+          "special_effect": "fire_breath",
+          "drops": [
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "pot_clear",
+              0.1
+            ],
+            [
+              "bk_fireball",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.015
+            ],
+            [
+              "scr_zel",
+              0.015
+            ]
+          ],
+          "monsterId": "cerberus",
+          "lv": 29,
+          "atk": 48,
+          "def": 10,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            87,
+            174
+          ]
+        }
+      ],
+      "boss": {
+        "id": "dark_knight_captain",
+        "name": "흑기사대장",
+        "level": 40,
+        "hp": 3500,
+        "min_atk": 55,
+        "max_atk": 80,
+        "ac": -30,
+        "mr": 40,
+        "hp_regen_per_sec": 20,
+        "exp": 3200,
+        "is_undead": false,
+        "is_boss": true,
+        "is_aggressive": true,
+        "drops": [
+          [
+            "wp_dark_knight",
+            0.08
+          ],
+          [
+            "ar_arm_dark_knight",
+            0.08
+          ],
+          [
+            "ar_shd_dark_knight",
+            0.08
+          ],
+          [
+            "scr_dai",
+            0.08
+          ],
+          [
+            "scr_zel",
+            0.08
+          ],
+          [
+            "scr_btel",
+            0.08
+          ]
+        ],
+        "monsterId": "dark_knight_captain",
+        "lv": 40,
+        "atk": 80,
+        "def": 30,
+        "undead": false,
+        "size": "small",
+        "adena": [
+          1200,
+          2500
+        ]
+      },
+      "floorRule": {
+        "floor": 4,
+        "name": "사던 4층",
+        "note": "버그베어, 킹버그베어, 켈베로스 + 보스 흑기사대장 출몰",
+        "spawns": [
+          {
+            "monster_id": "bugbear",
+            "count": 8,
+            "respawn_sec": 40
+          },
+          {
+            "monster_id": "king_bugbear",
+            "count": 5,
+            "respawn_sec": 60
+          },
+          {
+            "monster_id": "cerberus",
+            "count": 7,
+            "respawn_sec": 45
+          }
+        ],
+        "boss_spawn": {
+          "monster_id": "dark_knight_captain",
+          "max_alive": 1,
+          "respawn_min_sec": 7200,
+          "respawn_max_sec": 14400,
+          "broadcast_message": "사던 4층에 흑기사대장이 출현했습니다."
+        }
+      }
+    },
+    "gludio_d1": {
+      "id": "gludio_d1",
+      "name": "글루디오 던전 1층 (본던1)",
+      "safe": false,
+      "dark": true,
+      "canTel": true,
+      "theme": "dung",
+      "layout": "hall",
+      "baseCoord": [
+        32810,
+        32720
+      ],
+      "spawn": [
+        19,
+        32
+      ],
+      "maxMobs": 28,
+      "bossKills": 999,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "id": "skeleton",
+          "name": "해골",
+          "level": 10,
+          "hp": 100,
+          "min_atk": 8,
+          "max_atk": 12,
+          "ac": 5,
+          "mr": 0,
+          "exp": 101,
+          "is_undead": true,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ],
+            [
+              "ar_shd_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton",
+          "lv": 10,
+          "atk": 12,
+          "def": -5,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            30,
+            60
+          ]
+        },
+        {
+          "id": "skeleton_archer",
+          "name": "해골궁수",
+          "level": 12,
+          "hp": 90,
+          "min_atk": 10,
+          "max_atk": 15,
+          "ac": 6,
+          "mr": 0,
+          "exp": 145,
+          "is_undead": true,
+          "is_boss": false,
+          "attack_type": "ranged",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "arrow",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton_archer",
+          "lv": 12,
+          "atk": 15,
+          "def": -6,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            36,
+            72
+          ]
+        },
+        {
+          "id": "spartoi",
+          "name": "스파토이",
+          "level": 15,
+          "hp": 160,
+          "min_atk": 14,
+          "max_atk": 20,
+          "ac": 3,
+          "mr": 5,
+          "exp": 226,
+          "is_undead": true,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_green",
+              0.1
+            ],
+            [
+              "ar_arm_skeleton",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.001
+            ]
+          ],
+          "monsterId": "spartoi",
+          "lv": 15,
+          "atk": 20,
+          "def": -3,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            45,
+            90
+          ]
+        }
+      ],
+      "boss": null,
+      "floorRule": {
+        "floor": 1,
+        "name": "본던 1층",
+        "spawns": [
+          {
+            "monster_id": "skeleton",
+            "count": 12,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "skeleton_archer",
+            "count": 8,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "spartoi",
+            "count": 8,
+            "respawn_sec": 35
+          }
+        ]
+      }
+    },
+    "gludio_d2": {
+      "id": "gludio_d2",
+      "name": "글루디오 던전 2층 (본던2)",
+      "safe": false,
+      "dark": true,
+      "canTel": true,
+      "theme": "dung",
+      "layout": "cross",
+      "baseCoord": [
+        32790,
+        32740
+      ],
+      "spawn": [
+        19,
+        32
+      ],
+      "maxMobs": 29,
+      "bossKills": 999,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "id": "skeleton",
+          "name": "해골",
+          "level": 10,
+          "hp": 100,
+          "min_atk": 8,
+          "max_atk": 12,
+          "ac": 5,
+          "mr": 0,
+          "exp": 101,
+          "is_undead": true,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ],
+            [
+              "ar_shd_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton",
+          "lv": 10,
+          "atk": 12,
+          "def": -5,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            30,
+            60
+          ]
+        },
+        {
+          "id": "skeleton_archer",
+          "name": "해골궁수",
+          "level": 12,
+          "hp": 90,
+          "min_atk": 10,
+          "max_atk": 15,
+          "ac": 6,
+          "mr": 0,
+          "exp": 145,
+          "is_undead": true,
+          "is_boss": false,
+          "attack_type": "ranged",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "arrow",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton_archer",
+          "lv": 12,
+          "atk": 15,
+          "def": -6,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            36,
+            72
+          ]
+        },
+        {
+          "id": "ghoul",
+          "name": "구울",
+          "level": 20,
+          "hp": 220,
+          "min_atk": 18,
+          "max_atk": 26,
+          "ac": 0,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": true,
+          "is_boss": false,
+          "special_effect": "paralysis_poison",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_ghoul_claw",
+              0.1
+            ],
+            [
+              "mat_ghoul_tooth",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.015
+            ]
+          ],
+          "monsterId": "ghoul",
+          "lv": 20,
+          "atk": 26,
+          "def": 0,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            60,
+            120
+          ]
+        },
+        {
+          "id": "shelob",
+          "name": "셀로브",
+          "level": 20,
+          "hp": 240,
+          "min_atk": 20,
+          "max_atk": 28,
+          "ac": -2,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": false,
+          "is_boss": false,
+          "is_aggressive": true,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "mat_venom",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.1
+            ],
+            [
+              "scr_zel",
+              0.001
+            ]
+          ],
+          "monsterId": "shelob",
+          "lv": 20,
+          "atk": 28,
+          "def": 2,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            60,
+            120
+          ]
+        },
+        {
+          "id": "ungoliant",
+          "name": "웅골리언트",
+          "level": 24,
+          "hp": 320,
+          "min_atk": 25,
+          "max_atk": 35,
+          "ac": -5,
+          "mr": 15,
+          "exp": 577,
+          "is_undead": false,
+          "is_boss": false,
+          "special_effect": "poison",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "mat_venom",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.1
+            ],
+            [
+              "scr_zel",
+              0.001
+            ]
+          ],
+          "monsterId": "ungoliant",
+          "lv": 24,
+          "atk": 35,
+          "def": 5,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            72,
+            144
+          ]
+        },
+        {
+          "id": "bugbear",
+          "name": "버그베어",
+          "level": 26,
+          "hp": 380,
+          "min_atk": 30,
+          "max_atk": 42,
+          "ac": -8,
+          "mr": 15,
+          "exp": 677,
+          "is_undead": false,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "pot_brave",
+              0.1
+            ],
+            [
+              "scr_tel",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.015
+            ],
+            [
+              "scr_zel",
+              0.015
+            ]
+          ],
+          "monsterId": "bugbear",
+          "lv": 26,
+          "atk": 42,
+          "def": 8,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            78,
+            156
+          ]
+        }
+      ],
+      "boss": null,
+      "floorRule": {
+        "floor": 2,
+        "name": "본던 2층",
+        "spawns": [
+          {
+            "monster_id": "skeleton",
+            "count": 6,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "skeleton_archer",
+            "count": 5,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "ghoul",
+            "count": 5,
+            "respawn_sec": 35
+          },
+          {
+            "monster_id": "shelob",
+            "count": 5,
+            "respawn_sec": 35
+          },
+          {
+            "monster_id": "ungoliant",
+            "count": 4,
+            "respawn_sec": 40
+          },
+          {
+            "monster_id": "bugbear",
+            "count": 4,
+            "respawn_sec": 45
+          }
+        ]
+      }
+    },
+    "gludio_d3": {
+      "id": "gludio_d3",
+      "name": "글루디오 던전 3층 (본던3)",
+      "safe": false,
+      "dark": true,
+      "canTel": true,
+      "theme": "crypt",
+      "layout": "crypt",
+      "baseCoord": [
+        32770,
+        32760
+      ],
+      "spawn": [
+        19,
+        32
+      ],
+      "maxMobs": 41,
+      "bossKills": 999,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "id": "skeleton",
+          "name": "해골",
+          "level": 10,
+          "hp": 100,
+          "min_atk": 8,
+          "max_atk": 12,
+          "ac": 5,
+          "mr": 0,
+          "exp": 101,
+          "is_undead": true,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ],
+            [
+              "ar_shd_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton",
+          "lv": 10,
+          "atk": 12,
+          "def": -5,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            30,
+            60
+          ]
+        },
+        {
+          "id": "skeleton_archer",
+          "name": "해골궁수",
+          "level": 12,
+          "hp": 90,
+          "min_atk": 10,
+          "max_atk": 15,
+          "ac": 6,
+          "mr": 0,
+          "exp": 145,
+          "is_undead": true,
+          "is_boss": false,
+          "attack_type": "ranged",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "arrow",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton_archer",
+          "lv": 12,
+          "atk": 15,
+          "def": -6,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            36,
+            72
+          ]
+        },
+        {
+          "id": "ghoul",
+          "name": "구울",
+          "level": 20,
+          "hp": 220,
+          "min_atk": 18,
+          "max_atk": 26,
+          "ac": 0,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": true,
+          "is_boss": false,
+          "special_effect": "paralysis_poison",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_ghoul_claw",
+              0.1
+            ],
+            [
+              "mat_ghoul_tooth",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.015
+            ]
+          ],
+          "monsterId": "ghoul",
+          "lv": 20,
+          "atk": 26,
+          "def": 0,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            60,
+            120
+          ]
+        },
+        {
+          "id": "shelob",
+          "name": "셀로브",
+          "level": 20,
+          "hp": 240,
+          "min_atk": 20,
+          "max_atk": 28,
+          "ac": -2,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": false,
+          "is_boss": false,
+          "is_aggressive": true,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "mat_venom",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.1
+            ],
+            [
+              "scr_zel",
+              0.001
+            ]
+          ],
+          "monsterId": "shelob",
+          "lv": 20,
+          "atk": 28,
+          "def": 2,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            60,
+            120
+          ]
+        },
+        {
+          "id": "ungoliant",
+          "name": "웅골리언트",
+          "level": 24,
+          "hp": 320,
+          "min_atk": 25,
+          "max_atk": 35,
+          "ac": -5,
+          "mr": 15,
+          "exp": 577,
+          "is_undead": false,
+          "is_boss": false,
+          "special_effect": "poison",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "mat_venom",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.1
+            ],
+            [
+              "scr_zel",
+              0.001
+            ]
+          ],
+          "monsterId": "ungoliant",
+          "lv": 24,
+          "atk": 35,
+          "def": 5,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            72,
+            144
+          ]
+        },
+        {
+          "id": "bugbear",
+          "name": "버그베어",
+          "level": 26,
+          "hp": 380,
+          "min_atk": 30,
+          "max_atk": 42,
+          "ac": -8,
+          "mr": 15,
+          "exp": 677,
+          "is_undead": false,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "pot_brave",
+              0.1
+            ],
+            [
+              "scr_tel",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.015
+            ],
+            [
+              "scr_zel",
+              0.015
+            ]
+          ],
+          "monsterId": "bugbear",
+          "lv": 26,
+          "atk": 42,
+          "def": 8,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            78,
+            156
+          ]
+        }
+      ],
+      "boss": null,
+      "floorRule": {
+        "floor": 3,
+        "name": "본던 3층",
+        "note": "2층과 구성 동일, 개체수 소폭 증가",
+        "spawns": [
+          {
+            "monster_id": "skeleton",
+            "count": 8,
+            "respawn_sec": 25
+          },
+          {
+            "monster_id": "skeleton_archer",
+            "count": 7,
+            "respawn_sec": 25
+          },
+          {
+            "monster_id": "ghoul",
+            "count": 7,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "shelob",
+            "count": 7,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "ungoliant",
+            "count": 6,
+            "respawn_sec": 35
+          },
+          {
+            "monster_id": "bugbear",
+            "count": 6,
+            "respawn_sec": 40
+          }
+        ]
+      }
+    },
+    "gludio_d4": {
+      "id": "gludio_d4",
+      "name": "글루디오 던전 4층 (본던4)",
+      "safe": false,
+      "dark": true,
+      "canTel": true,
+      "theme": "crypt",
+      "layout": "maze",
+      "baseCoord": [
+        32760,
+        32785
+      ],
+      "spawn": [
+        19,
+        32
+      ],
+      "maxMobs": 38,
+      "bossKills": 999,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "id": "skeleton",
+          "name": "해골",
+          "level": 10,
+          "hp": 100,
+          "min_atk": 8,
+          "max_atk": 12,
+          "ac": 5,
+          "mr": 0,
+          "exp": 101,
+          "is_undead": true,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ],
+            [
+              "ar_shd_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton",
+          "lv": 10,
+          "atk": 12,
+          "def": -5,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            30,
+            60
+          ]
+        },
+        {
+          "id": "skeleton_archer",
+          "name": "해골궁수",
+          "level": 12,
+          "hp": 90,
+          "min_atk": 10,
+          "max_atk": 15,
+          "ac": 6,
+          "mr": 0,
+          "exp": 145,
+          "is_undead": true,
+          "is_boss": false,
+          "attack_type": "ranged",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "arrow",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton_archer",
+          "lv": 12,
+          "atk": 15,
+          "def": -6,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            36,
+            72
+          ]
+        },
+        {
+          "id": "ghoul",
+          "name": "구울",
+          "level": 20,
+          "hp": 220,
+          "min_atk": 18,
+          "max_atk": 26,
+          "ac": 0,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": true,
+          "is_boss": false,
+          "special_effect": "paralysis_poison",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_ghoul_claw",
+              0.1
+            ],
+            [
+              "mat_ghoul_tooth",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.015
+            ]
+          ],
+          "monsterId": "ghoul",
+          "lv": 20,
+          "atk": 26,
+          "def": 0,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            60,
+            120
+          ]
+        },
+        {
+          "id": "shelob",
+          "name": "셀로브",
+          "level": 20,
+          "hp": 240,
+          "min_atk": 20,
+          "max_atk": 28,
+          "ac": -2,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": false,
+          "is_boss": false,
+          "is_aggressive": true,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "mat_venom",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.1
+            ],
+            [
+              "scr_zel",
+              0.001
+            ]
+          ],
+          "monsterId": "shelob",
+          "lv": 20,
+          "atk": 28,
+          "def": 2,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            60,
+            120
+          ]
+        },
+        {
+          "id": "ungoliant",
+          "name": "웅골리언트",
+          "level": 24,
+          "hp": 320,
+          "min_atk": 25,
+          "max_atk": 35,
+          "ac": -5,
+          "mr": 15,
+          "exp": 577,
+          "is_undead": false,
+          "is_boss": false,
+          "special_effect": "poison",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "mat_venom",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.1
+            ],
+            [
+              "scr_zel",
+              0.001
+            ]
+          ],
+          "monsterId": "ungoliant",
+          "lv": 24,
+          "atk": 35,
+          "def": 5,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            72,
+            144
+          ]
+        },
+        {
+          "id": "bugbear",
+          "name": "버그베어",
+          "level": 26,
+          "hp": 380,
+          "min_atk": 30,
+          "max_atk": 42,
+          "ac": -8,
+          "mr": 15,
+          "exp": 677,
+          "is_undead": false,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "pot_brave",
+              0.1
+            ],
+            [
+              "scr_tel",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.015
+            ],
+            [
+              "scr_zel",
+              0.015
+            ]
+          ],
+          "monsterId": "bugbear",
+          "lv": 26,
+          "atk": 42,
+          "def": 8,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            78,
+            156
+          ]
+        },
+        {
+          "id": "cerberus",
+          "name": "켈베로스",
+          "level": 29,
+          "hp": 450,
+          "min_atk": 34,
+          "max_atk": 48,
+          "ac": -10,
+          "mr": 20,
+          "exp": 842,
+          "is_undead": false,
+          "is_boss": false,
+          "special_effect": "fire_breath",
+          "drops": [
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "pot_clear",
+              0.1
+            ],
+            [
+              "bk_fireball",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.015
+            ],
+            [
+              "scr_zel",
+              0.015
+            ]
+          ],
+          "monsterId": "cerberus",
+          "lv": 29,
+          "atk": 48,
+          "def": 10,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            87,
+            174
+          ]
+        }
+      ],
+      "boss": null,
+      "floorRule": {
+        "floor": 4,
+        "name": "본던 4층",
+        "spawns": [
+          {
+            "monster_id": "skeleton",
+            "count": 5,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "skeleton_archer",
+            "count": 4,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "ghoul",
+            "count": 6,
+            "respawn_sec": 35
+          },
+          {
+            "monster_id": "shelob",
+            "count": 6,
+            "respawn_sec": 35
+          },
+          {
+            "monster_id": "ungoliant",
+            "count": 6,
+            "respawn_sec": 40
+          },
+          {
+            "monster_id": "bugbear",
+            "count": 6,
+            "respawn_sec": 45
+          },
+          {
+            "monster_id": "cerberus",
+            "count": 5,
+            "respawn_sec": 50
+          }
+        ]
+      }
+    },
+    "gludio_d5": {
+      "id": "gludio_d5",
+      "name": "글루디오 던전 5층 (본던5)",
+      "safe": false,
+      "dark": true,
+      "canTel": true,
+      "theme": "crypt",
+      "layout": "ring",
+      "baseCoord": [
+        32785,
+        32750
+      ],
+      "spawn": [
+        19,
+        32
+      ],
+      "maxMobs": 52,
+      "bossKills": 14,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "id": "skeleton",
+          "name": "해골",
+          "level": 10,
+          "hp": 100,
+          "min_atk": 8,
+          "max_atk": 12,
+          "ac": 5,
+          "mr": 0,
+          "exp": 101,
+          "is_undead": true,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ],
+            [
+              "ar_shd_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton",
+          "lv": 10,
+          "atk": 12,
+          "def": -5,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            30,
+            60
+          ]
+        },
+        {
+          "id": "skeleton_archer",
+          "name": "해골궁수",
+          "level": 12,
+          "hp": 90,
+          "min_atk": 10,
+          "max_atk": 15,
+          "ac": 6,
+          "mr": 0,
+          "exp": 145,
+          "is_undead": true,
+          "is_boss": false,
+          "attack_type": "ranged",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_bone",
+              0.1
+            ],
+            [
+              "arrow",
+              0.1
+            ],
+            [
+              "ar_helm_skeleton",
+              0.015
+            ]
+          ],
+          "monsterId": "skeleton_archer",
+          "lv": 12,
+          "atk": 15,
+          "def": -6,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            36,
+            72
+          ]
+        },
+        {
+          "id": "ghoul",
+          "name": "구울",
+          "level": 20,
+          "hp": 220,
+          "min_atk": 18,
+          "max_atk": 26,
+          "ac": 0,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": true,
+          "is_boss": false,
+          "special_effect": "paralysis_poison",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_ghoul_claw",
+              0.1
+            ],
+            [
+              "mat_ghoul_tooth",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.015
+            ]
+          ],
+          "monsterId": "ghoul",
+          "lv": 20,
+          "atk": 26,
+          "def": 0,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            60,
+            120
+          ]
+        },
+        {
+          "id": "shelob",
+          "name": "셀로브",
+          "level": 20,
+          "hp": 240,
+          "min_atk": 20,
+          "max_atk": 28,
+          "ac": -2,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": false,
+          "is_boss": false,
+          "is_aggressive": true,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "mat_venom",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.1
+            ],
+            [
+              "scr_zel",
+              0.001
+            ]
+          ],
+          "monsterId": "shelob",
+          "lv": 20,
+          "atk": 28,
+          "def": 2,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            60,
+            120
+          ]
+        },
+        {
+          "id": "ungoliant",
+          "name": "웅골리언트",
+          "level": 24,
+          "hp": 320,
+          "min_atk": 25,
+          "max_atk": 35,
+          "ac": -5,
+          "mr": 15,
+          "exp": 577,
+          "is_undead": false,
+          "is_boss": false,
+          "special_effect": "poison",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "mat_venom",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.1
+            ],
+            [
+              "scr_zel",
+              0.001
+            ]
+          ],
+          "monsterId": "ungoliant",
+          "lv": 24,
+          "atk": 35,
+          "def": 5,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            72,
+            144
+          ]
+        },
+        {
+          "id": "bugbear",
+          "name": "버그베어",
+          "level": 26,
+          "hp": 380,
+          "min_atk": 30,
+          "max_atk": 42,
+          "ac": -8,
+          "mr": 15,
+          "exp": 677,
+          "is_undead": false,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "pot_brave",
+              0.1
+            ],
+            [
+              "scr_tel",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.015
+            ],
+            [
+              "scr_zel",
+              0.015
+            ]
+          ],
+          "monsterId": "bugbear",
+          "lv": 26,
+          "atk": 42,
+          "def": 8,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            78,
+            156
+          ]
+        },
+        {
+          "id": "cerberus",
+          "name": "켈베로스",
+          "level": 29,
+          "hp": 450,
+          "min_atk": 34,
+          "max_atk": 48,
+          "ac": -10,
+          "mr": 20,
+          "exp": 842,
+          "is_undead": false,
+          "is_boss": false,
+          "special_effect": "fire_breath",
+          "drops": [
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "pot_clear",
+              0.1
+            ],
+            [
+              "bk_fireball",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.015
+            ],
+            [
+              "scr_zel",
+              0.015
+            ]
+          ],
+          "monsterId": "cerberus",
+          "lv": 29,
+          "atk": 48,
+          "def": 10,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            87,
+            174
+          ]
+        }
+      ],
+      "boss": null,
+      "floorRule": {
+        "floor": 5,
+        "name": "본던 5층",
+        "note": "4층과 구성 동일, 개체수 소폭 증가",
+        "spawns": [
+          {
+            "monster_id": "skeleton",
+            "count": 7,
+            "respawn_sec": 25
+          },
+          {
+            "monster_id": "skeleton_archer",
+            "count": 6,
+            "respawn_sec": 25
+          },
+          {
+            "monster_id": "ghoul",
+            "count": 8,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "shelob",
+            "count": 8,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "ungoliant",
+            "count": 8,
+            "respawn_sec": 35
+          },
+          {
+            "monster_id": "bugbear",
+            "count": 8,
+            "respawn_sec": 40
+          },
+          {
+            "monster_id": "cerberus",
+            "count": 7,
+            "respawn_sec": 45
+          }
+        ]
+      }
+    },
+    "gludio_d6": {
+      "id": "gludio_d6",
+      "name": "글루디오 던전 6층 (본던6)",
+      "safe": false,
+      "dark": true,
+      "canTel": true,
+      "theme": "arena",
+      "layout": "fort",
+      "baseCoord": [
+        32795,
+        32735
+      ],
+      "spawn": [
+        19,
+        32
+      ],
+      "maxMobs": 44,
+      "bossKills": 15,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "id": "ghoul",
+          "name": "구울",
+          "level": 20,
+          "hp": 220,
+          "min_atk": 18,
+          "max_atk": 26,
+          "ac": 0,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": true,
+          "is_boss": false,
+          "special_effect": "paralysis_poison",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_ghoul_claw",
+              0.1
+            ],
+            [
+              "mat_ghoul_tooth",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.015
+            ]
+          ],
+          "monsterId": "ghoul",
+          "lv": 20,
+          "atk": 26,
+          "def": 0,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            60,
+            120
+          ]
+        },
+        {
+          "id": "shelob",
+          "name": "셀로브",
+          "level": 20,
+          "hp": 240,
+          "min_atk": 20,
+          "max_atk": 28,
+          "ac": -2,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": false,
+          "is_boss": false,
+          "is_aggressive": true,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "mat_venom",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.1
+            ],
+            [
+              "scr_zel",
+              0.001
+            ]
+          ],
+          "monsterId": "shelob",
+          "lv": 20,
+          "atk": 28,
+          "def": 2,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            60,
+            120
+          ]
+        },
+        {
+          "id": "ungoliant",
+          "name": "웅골리언트",
+          "level": 24,
+          "hp": 320,
+          "min_atk": 25,
+          "max_atk": 35,
+          "ac": -5,
+          "mr": 15,
+          "exp": 577,
+          "is_undead": false,
+          "is_boss": false,
+          "special_effect": "poison",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "mat_venom",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.1
+            ],
+            [
+              "scr_zel",
+              0.001
+            ]
+          ],
+          "monsterId": "ungoliant",
+          "lv": 24,
+          "atk": 35,
+          "def": 5,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            72,
+            144
+          ]
+        },
+        {
+          "id": "bugbear",
+          "name": "버그베어",
+          "level": 26,
+          "hp": 380,
+          "min_atk": 30,
+          "max_atk": 42,
+          "ac": -8,
+          "mr": 15,
+          "exp": 677,
+          "is_undead": false,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "pot_brave",
+              0.1
+            ],
+            [
+              "scr_tel",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.015
+            ],
+            [
+              "scr_zel",
+              0.015
+            ]
+          ],
+          "monsterId": "bugbear",
+          "lv": 26,
+          "atk": 42,
+          "def": 8,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            78,
+            156
+          ]
+        },
+        {
+          "id": "cerberus",
+          "name": "켈베로스",
+          "level": 29,
+          "hp": 450,
+          "min_atk": 34,
+          "max_atk": 48,
+          "ac": -10,
+          "mr": 20,
+          "exp": 842,
+          "is_undead": false,
+          "is_boss": false,
+          "special_effect": "fire_breath",
+          "drops": [
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "pot_clear",
+              0.1
+            ],
+            [
+              "bk_fireball",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.015
+            ],
+            [
+              "scr_zel",
+              0.015
+            ]
+          ],
+          "monsterId": "cerberus",
+          "lv": 29,
+          "atk": 48,
+          "def": 10,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            87,
+            174
+          ]
+        },
+        {
+          "id": "king_bugbear",
+          "name": "킹버그베어",
+          "level": 34,
+          "hp": 680,
+          "min_atk": 45,
+          "max_atk": 62,
+          "ac": -15,
+          "mr": 25,
+          "exp": 1157,
+          "is_undead": false,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_clear",
+              0.1
+            ],
+            [
+              "pot_brave",
+              0.1
+            ],
+            [
+              "scr_btel",
+              0.1
+            ],
+            [
+              "wp_2hand",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.035
+            ],
+            [
+              "scr_zel",
+              0.035
+            ]
+          ],
+          "monsterId": "king_bugbear",
+          "lv": 34,
+          "atk": 62,
+          "def": 15,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            102,
+            204
+          ]
+        }
+      ],
+      "boss": null,
+      "floorRule": {
+        "floor": 6,
+        "name": "본던 6층",
+        "note": "해골/해골궁수 제외, 킹버그베어 추가",
+        "spawns": [
+          {
+            "monster_id": "ghoul",
+            "count": 7,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "shelob",
+            "count": 7,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "ungoliant",
+            "count": 8,
+            "respawn_sec": 35
+          },
+          {
+            "monster_id": "bugbear",
+            "count": 9,
+            "respawn_sec": 40
+          },
+          {
+            "monster_id": "cerberus",
+            "count": 8,
+            "respawn_sec": 45
+          },
+          {
+            "monster_id": "king_bugbear",
+            "count": 5,
+            "respawn_sec": 60
+          }
+        ]
+      }
+    },
+    "gludio_d7": {
+      "id": "gludio_d7",
+      "name": "글루디오 던전 7층 (본던 데스방)",
+      "safe": false,
+      "dark": true,
+      "canTel": true,
+      "theme": "arena",
+      "layout": "arena",
+      "baseCoord": [
+        32790,
+        32720
+      ],
+      "spawn": [
+        19,
+        10
+      ],
+      "maxMobs": 45,
+      "bossKills": 15,
+      "buildings": [],
+      "npcs": [],
+      "mobs": [
+        {
+          "id": "ghoul",
+          "name": "구울",
+          "level": 20,
+          "hp": 220,
+          "min_atk": 18,
+          "max_atk": 26,
+          "ac": 0,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": true,
+          "is_boss": false,
+          "special_effect": "paralysis_poison",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "mat_ghoul_claw",
+              0.1
+            ],
+            [
+              "mat_ghoul_tooth",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.015
+            ]
+          ],
+          "monsterId": "ghoul",
+          "lv": 20,
+          "atk": 26,
+          "def": 0,
+          "undead": true,
+          "size": "small",
+          "adena": [
+            60,
+            120
+          ]
+        },
+        {
+          "id": "shelob",
+          "name": "셀로브",
+          "level": 20,
+          "hp": 240,
+          "min_atk": 20,
+          "max_atk": 28,
+          "ac": -2,
+          "mr": 10,
+          "exp": 401,
+          "is_undead": false,
+          "is_boss": false,
+          "is_aggressive": true,
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "mat_venom",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.1
+            ],
+            [
+              "scr_zel",
+              0.001
+            ]
+          ],
+          "monsterId": "shelob",
+          "lv": 20,
+          "atk": 28,
+          "def": 2,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            60,
+            120
+          ]
+        },
+        {
+          "id": "ungoliant",
+          "name": "웅골리언트",
+          "level": 24,
+          "hp": 320,
+          "min_atk": 25,
+          "max_atk": 35,
+          "ac": -5,
+          "mr": 15,
+          "exp": 577,
+          "is_undead": false,
+          "is_boss": false,
+          "special_effect": "poison",
+          "drops": [
+            [
+              "pot_red",
+              0.1
+            ],
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "mat_venom",
+              0.1
+            ],
+            [
+              "scr_morph",
+              0.1
+            ],
+            [
+              "scr_zel",
+              0.001
+            ]
+          ],
+          "monsterId": "ungoliant",
+          "lv": 24,
+          "atk": 35,
+          "def": 5,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            72,
+            144
+          ]
+        },
+        {
+          "id": "bugbear",
+          "name": "버그베어",
+          "level": 26,
+          "hp": 380,
+          "min_atk": 30,
+          "max_atk": 42,
+          "ac": -8,
+          "mr": 15,
+          "exp": 677,
+          "is_undead": false,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "pot_brave",
+              0.1
+            ],
+            [
+              "scr_tel",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.015
+            ],
+            [
+              "scr_zel",
+              0.015
+            ]
+          ],
+          "monsterId": "bugbear",
+          "lv": 26,
+          "atk": 42,
+          "def": 8,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            78,
+            156
+          ]
+        },
+        {
+          "id": "cerberus",
+          "name": "켈베로스",
+          "level": 29,
+          "hp": 450,
+          "min_atk": 34,
+          "max_atk": 48,
+          "ac": -10,
+          "mr": 20,
+          "exp": 842,
+          "is_undead": false,
+          "is_boss": false,
+          "special_effect": "fire_breath",
+          "drops": [
+            [
+              "pot_orange",
+              0.1
+            ],
+            [
+              "pot_clear",
+              0.1
+            ],
+            [
+              "bk_fireball",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.015
+            ],
+            [
+              "scr_zel",
+              0.015
+            ]
+          ],
+          "monsterId": "cerberus",
+          "lv": 29,
+          "atk": 48,
+          "def": 10,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            87,
+            174
+          ]
+        },
+        {
+          "id": "king_bugbear",
+          "name": "킹버그베어",
+          "level": 34,
+          "hp": 680,
+          "min_atk": 45,
+          "max_atk": 62,
+          "ac": -15,
+          "mr": 25,
+          "exp": 1157,
+          "is_undead": false,
+          "is_boss": false,
+          "drops": [
+            [
+              "pot_clear",
+              0.1
+            ],
+            [
+              "pot_brave",
+              0.1
+            ],
+            [
+              "scr_btel",
+              0.1
+            ],
+            [
+              "wp_2hand",
+              0.1
+            ],
+            [
+              "scr_dai",
+              0.035
+            ],
+            [
+              "scr_zel",
+              0.035
+            ]
+          ],
+          "monsterId": "king_bugbear",
+          "lv": 34,
+          "atk": 62,
+          "def": 15,
+          "undead": false,
+          "size": "large",
+          "adena": [
+            102,
+            204
+          ]
+        }
+      ],
+      "boss": {
+        "id": "death_knight",
+        "name": "데스나이트",
+        "level": 55,
+        "hp": 20000,
+        "min_atk": 450,
+        "max_atk": 650,
+        "magic_min_atk": 600,
+        "magic_max_atk": 900,
+        "ac": -70,
+        "mr": 100,
+        "hp_regen_per_sec": 100,
+        "exp": 20260,
+        "is_undead": true,
+        "is_boss": true,
+        "is_aggressive": true,
+        "drops": [
+          [
+            "wp_dk_flame",
+            0.003
+          ],
+          [
+            "ar_arm_dk",
+            0.08
+          ],
+          [
+            "ar_helm_dk",
+            0.08
+          ],
+          [
+            "ar_glv_dk",
+            0.08
+          ],
+          [
+            "ar_bts_dk",
+            0.08
+          ],
+          [
+            "scr_bdai",
+            0.08
+          ],
+          [
+            "scr_bzel",
+            0.08
+          ],
+          [
+            "ar_rng_morph",
+            0.08
+          ],
+          [
+            "ar_rng_tel",
+            0.08
+          ]
+        ],
+        "monsterId": "death_knight",
+        "lv": 55,
+        "atk": 650,
+        "def": 70,
+        "undead": true,
+        "size": "large",
+        "adena": [
+          1200,
+          2500
+        ]
+      },
+      "floorRule": {
+        "floor": 7,
+        "name": "본던 7층",
+        "note": "6층 일반몹 구성 동일 + 보스 데스나이트 출몰",
+        "spawns": [
+          {
+            "monster_id": "ghoul",
+            "count": 7,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "shelob",
+            "count": 7,
+            "respawn_sec": 30
+          },
+          {
+            "monster_id": "ungoliant",
+            "count": 8,
+            "respawn_sec": 35
+          },
+          {
+            "monster_id": "bugbear",
+            "count": 9,
+            "respawn_sec": 40
+          },
+          {
+            "monster_id": "cerberus",
+            "count": 8,
+            "respawn_sec": 45
+          },
+          {
+            "monster_id": "king_bugbear",
+            "count": 6,
+            "respawn_sec": 60
+          }
+        ],
+        "boss_spawn": {
+          "monster_id": "death_knight",
+          "max_alive": 1,
+          "respawn_min_sec": 14400,
+          "respawn_max_sec": 21600,
+          "broadcast_message": "본던 7층 어딘가에서 데스나이트의 강력한 기운이 느껴집니다."
+        }
+      }
+    }
+  },
+  "MOB_SPR_KEY": {
+    "허수아비": "scarecrow",
+    "오크": "orc",
+    "난쟁이": "dwarf",
+    "늑대인간": "lycan",
+    "흑기사 대장 (커츠 부하)": "blackknight",
+    "해골": "skeleton",
+    "해골궁수": "skeleton",
+    "킹버그베어": "kingbugbear",
+    "구울": "ghoul",
+    "스파토이": "spartoi",
+    "스파토이 정예": "spartoi",
+    "해골 대장": "skelboss",
+    "웅골리언트": "ungoliant",
+    "버그베어": "bugbear",
+    "킹 버그베어": "kingbugbear",
+    "바포메트": "baphomet",
+    "크랩맨": "crabman",
+    "셀로브": "ungoliant",
+    "네크로맨서": "necro",
+    "데스나이트": "deathknight",
+    "스콜피온": "scorpion",
+    "바실리스크": "basilisk",
+    "코카트리스": "cockatrice",
+    "오우거": "ogre",
+    "거대 개미": "ant",
+    "거대 병정개미": "ant_soldier",
+    "거대 여왕개미": "ant_queen",
+    "고블린": "goblin",
+    "코볼트": "kobold",
+    "놀": "gnoll",
+    "오크 좀비": "orc_zombie",
+    "홉고블린": "hobgoblin",
+    "해골 도끼병": "skel_axe",
+    "해골 창병": "skelboss",
+    "임프": "imp",
+    "흑기사": "blackknight",
+    "흑기사대장": "blackknight",
+    "켈베로스": "cerberus",
+    "카스파": "caspa",
+    "흑장로": "necro",
+    "커츠": "kurtz"
+  }
+}

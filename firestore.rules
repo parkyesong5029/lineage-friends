@@ -1,0 +1,81 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection: saves (ID: {userId} == Firebase Auth UID)
+//     - uid: string (required, immutable, == request.auth.uid, size 1..128)
+//     - stateJson: string (required, size 2..250000) — serialized JSON game save
+//     - charName: string (required, size 1..32) — character name
+//     - lv: number (required, 1..99) — character level
+//     - cls: string (required, enum: 'knight' | 'elf' | 'wizard' | 'prince')
+//     - updatedAt: timestamp (required) — last save time
+//
+// Access Matrix:
+//   Collection: saves/{userId}
+//     - get: owner only (isOwner(userId))
+//     - list: denied (single-doc owner sync only; prevents enumeration)
+//     - create: owner only + valid schema + data.uid == userId
+//     - update: owner only + valid schema + immutable uid unchanged
+//     - delete: owner only
+//   All other paths: denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidPlayerSave(data) {
+      return hasRequiredFields(data, ['uid', 'stateJson', 'charName', 'lv', 'cls', 'updatedAt'])
+        && hasOnlyAllowedFields(data, ['uid', 'stateJson', 'charName', 'lv', 'cls', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.stateJson is string
+        && data.stateJson.size() >= 2
+        && data.stateJson.size() <= 250000
+        && data.charName is string
+        && data.charName.size() >= 1
+        && data.charName.size() <= 32
+        && data.lv is int
+        && data.lv >= 1
+        && data.lv <= 99
+        && data.cls is string
+        && data.cls in ['knight', 'elf', 'wizard', 'prince']
+        && data.updatedAt == request.time;
+    }
+
+    match /saves/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && isValidPlayerSave(request.resource.data);
+      allow update: if isOwner(userId)
+        && areImmutableFieldsUnchanged(['uid'])
+        && isValidPlayerSave(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

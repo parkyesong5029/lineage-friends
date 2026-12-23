@@ -1,0 +1,611 @@
+import {initializeApp} from 'firebase/app';
+import {
+  getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,
+  onAuthStateChanged,signOut,connectAuthEmulator,signInWithCredential,
+  setPersistence,browserSessionPersistence
+} from 'firebase/auth';
+import {getDatabase,connectDatabaseEmulator} from 'firebase/database';
+import {projectConfig} from './config.mjs';
+import {FriendsWorld} from './world.mjs';
+import {HOME,classes,prices,equipment,bag,level,activeHp,respawn,closeEnough,atEntry,travelMs,ATTACK_MS,tileOpen,atVault,maxHp,maxMp} from './realm.mjs';
+import {Classic,GameSound} from './classic.mjs';
+import {Board} from './board.mjs';
+
+const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
+const show=(id,visible=true)=>{$(id).hidden=!visible;};
+const put=(id,v)=>{if($(id).textContent!==String(v))$(id).textContent=String(v);};
+function el(tag,txt,cls){
+  const item=document.createElement(tag);
+  if(txt!==undefined)item.textContent=txt;
+  if(cls)item.className=cls;
+  return item;
+}
+const art=new Classic(),sounds=new GameSound(),board=new Board($('world'),$('mini'),art);
+const fmt=n=>n.toLocaleString('ko-KR');
+let auth,db,world,maps,kind='knight',authVersion=0,toastTimer=0,pending=0,prevBag='',prevPeers='',pendingEnchant='',tradeRevision=null;
+try{
+  const choice=sessionStorage.getItem('friends-creation-class');
+  if(Object.hasOwn(classes,choice))kind=choice;
+}catch{}
+let activePanel='',moveVector=null,holdTimer=null;
+const forUser=err=>{
+  const code=err?.code;
+  if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request')return 'Google 계정 선택 창을 닫았습니다.';
+  if(code==='auth/unauthorized-domain')return 'Google 로그인 허용 주소를 확인하세요.';
+  if(code==='auth/popup-blocked'||code==='auth/web-storage-unsupported'||code==='auth/operation-not-supported-in-this-environment')return '이 브라우저에서 Google 로그인이 차단됐습니다. 주소를 복사해 Chrome 또는 Safari에서 열어 주세요.';
+  if(code==='auth/network-request-failed')return 'Google 연결에 실패했습니다. 인터넷 연결을 확인하세요.';
+  if(code==='auth/too-many-requests')return '잠시 후 다시 로그인해 주세요.';
+  if(/permission.denied/i.test(code||err?.message||''))return '조건이 바뀌어 적용하지 않았습니다. 수량, 위치와 로그인 상태를 확인하세요.';
+  return /[가-힣]/.test(err?.message)?err.message:'요청을 완료하지 못했습니다. 잠시 후 다시 시도하세요.';
+};
+function gateMessage(msg,error=false){
+  put('gateMsg',msg);$('gateMsg').classList.toggle('error',error);
+}
+function log(message,chat=false){
+  const node=el('div',message,chat?'say':'');
+  $('log').append(node);
+  while($('log').childElementCount>60)$('log').firstElementChild.remove();
+  $('log').scrollTop=$('log').scrollHeight;
+}
+function toast(message){
+  if(!$('gate').hidden){gateMessage(message);return;}
+  log(message);put('toast',message);show('toast');clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>show('toast',false),3400);
+}
+function status(){
+  const online=!!world?.ready;
+  $('dot').classList.toggle('off',!online);
+  put('save',!online?'연결 끊김 · 재연결 중':(pending||world.inFlight||world.walking)?'저장 중…':'자동 저장됨');
+}
+async function act(fn,success){
+  if(!world?.ready){toast('서버에 연결한 뒤 다시 시도하세요.');return;}
+  const version=authVersion;
+  pending++;status();
+  try{await fn();if(success&&version===authVersion)toast(success);}
+  catch(err){if(version===authVersion)toast(forUser(err));}
+  finally{if(version===authVersion){pending--;status();}}
+}
+const button=(txt,fn,cls)=>{const b=el('button',txt,cls);b.type='button';b.onclick=fn;return b;};
+function icon(id,w=28){
+  const c=el('canvas');c.width=c.height=w;art.icon(c,id);return c;
+}
+function option(select,title,value){select.append(new Option(title,value));}
+function panels(id='',toggle=false){
+  if(world?.deal&&id!=='trade')return;
+  if(toggle&&activePanel===id)id='';
+  activePanel=id;
+  for(const panel of all('.panel'))panel.hidden=panel.id!==id;
+  if(id==='travel')travelInfo();
+  if(id==='vault')vaultInfo();
+  if(id!=='inventory'&&pendingEnchant){pendingEnchant='';renderGear();}
+  if(id==='market')marketInfo();
+  if(id&&matchMedia('(max-width:710px)').matches)$('chat').classList.remove('expanded');
+  if(id!=='trade')$('world').focus({preventScroll:true});
+}
+const closePanel=()=>{if(world?.deal)act(()=>world.trade('cancel'));else panels();};
+function classesView(){
+  $('classes').replaceChildren();
+  for(const [k,info] of Object.entries(classes)){
+    const b=button('',()=>{
+      kind=k;
+      try{sessionStorage.setItem('friends-creation-class',k);}catch{}
+      classesView();
+    });
+    b.setAttribute('aria-pressed',String(kind===k));b.setAttribute('aria-label',info.name);
+    b.dataset.kind=k;
+    const canvas=el('canvas');canvas.width=96;canvas.height=89;
+    const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+    art.hero(ctx,k==='knight'?56:48,82,{k,d:4,m:0,moving:false},0,null,k==='knight'?1:1.13);
+    b.append(canvas,el('span',info.name));$('classes').append(b);
+  }
+  put('classTip',classes[kind].tip);
+}
+function renderPlayer(){
+  if(!world?.p)return;
+  const {name,kind:k,pos,wallet:w}=world.p,lv=level(w.xp);
+  put('charName',name);put('rank','Lv.'+lv+' '+classes[k].name);put('hp','HP '+w.hp+' / '+maxHp(lv));put('mp','MP '+w.mp+' / '+maxMp(lv));
+  $('hpBar').style.width=w.hp/maxHp(lv)*100+'%';$('mpBar').style.width=w.mp/maxMp(lv)*100+'%';
+  put('coins',fmt(w.coins)+' 아데나');
+  put('xp','EXP '+fmt(w.xp));
+  $('xp').title='다음 레벨까지 '+fmt(lv*(lv+1)*50-w.xp);
+  const location=world.displayPos;
+  put('coords',location.x+', '+location.y);
+  put('zone',world.map.name);
+  put('potCount','물약 '+w.potions);
+  put('playerInfo',name+' · '+classes[k].name+' Lv.'+lv+' · '+fmt(w.coins)+' 아데나 · 경험치 '+fmt(w.xp));
+  status();updateFocus();
+  // Keep the bag DOM and selected item stable on position and combat echoes.
+  const key=[k,w.blade,w.armor,...Object.keys(bag).map(id=>w[id])].join(':');
+  if(key!==prevBag){prevBag=key;renderBag();travelInfo();}
+  if(activePanel==='vault')vaultInfo();
+  if(activePanel==='market')marketInfo();
+  if(w.hp===0&&!world.deal){
+    if(atEntry(world.map,pos.x,pos.y))panels('market');else panels('travel');
+  }
+}
+function renderGear(){
+  const {wallet:w,kind:k}=world.p;
+  if(pendingEnchant&&!w[pendingEnchant])pendingEnchant='';
+  const target=equipment[pendingEnchant];
+  $('equipped').replaceChildren();$('enchant').replaceChildren();
+  show('enchant',!!target);
+  const weapon={knight:'wp_longsword',prince:'wp_rapier',elf:'wp_elven_bow',wizard:'wp_mana_staff'}[k];
+  for(const [slot,key,txt] of [['blade',weapon,classes[k].weapon],['armor','armor','갑옷']]){
+    const match=slot===target;
+    const row=match?button('',()=>{
+      if(equipment[pendingEnchant]!==slot)return;
+      pendingEnchant='';renderGear();
+      act(()=>world.use(slot),'장비 강화 완료');
+    },'equipment row gold'):el('div',undefined,'equipment row');
+    row.append(icon(key),el('span','+'+w[slot]+' '+txt),el('small',match?'강화':'착용 중'));
+    $('equipped').append(row);
+  }
+  if(target)$('enchant').append(el('span','위에서 강화할 장비를 누르세요.'),
+    button('취소',()=>{pendingEnchant='';renderGear();},'wide'));
+}
+function renderBag(){
+  const {wallet:w}=world.p;
+  $('items').replaceChildren();$('offerItem').replaceChildren();
+  renderGear();
+  for(const [id,label] of Object.entries(bag)){
+    if(!w[id])continue;
+    option($('offerItem'),label+' × '+fmt(w[id]),id);
+    const row=el('div',undefined,'row');
+    row.append(icon(id),el('span',label+' × '+fmt(w[id])));
+    if(id!=='coins'&&id!=='ore'){
+      row.append(button('사용',()=>{
+        if(id==='passes')return panels('travel');
+        if(id in equipment){
+          if(w[equipment[id]]>=9)return toast('최대 강화 단계입니다.');
+          pendingEnchant=id;renderGear();
+          $('inventory').scrollTop=0;
+          $('equipped').querySelector('button')?.focus({preventScroll:true});
+          return;
+        }
+        act(()=>world.use(id==='potions'?'potion':'morph'),id==='potions'?'물약을 사용했습니다.':'5분간 변신합니다.');
+      }));
+    }
+    $('items').append(row);
+  }
+}
+function vaultInfo(){
+  if(!world?.p)return;
+  const {wallet,box,pos}=world.p,id=$('vaultItem').value;
+  const nearby=atVault(world.map,pos.x,pos.y),npc=world.map.npcs.find(n=>n.role==='ware');
+  put('vaultWhere',nearby?'창고지기와 거래할 수 있습니다.':npc?'창고지기 ('+npc.x+', '+npc.y+') 근처에서 이용하세요.':'창고지기가 있는 마을로 이동하세요.');
+  put('vaultInfo','가방 '+fmt(wallet[id])+'   ·   창고 '+fmt(box[id]));
+  show('findVault',!nearby&&!!npc);
+  $('deposit').disabled=!nearby||!wallet[id];
+  $('withdraw').disabled=!nearby||!box[id];
+}
+function marketInfo(){
+  if(!world?.p)return;
+  const {pos,wallet}=world.p;
+  const nearby=atEntry(world.map,pos.x,pos.y);
+  put('marketWhere',nearby?'잡화 구입과 무료 회복을 이용할 수 있습니다.':world.map.safe?'마을 입구나 잡화 상인 근처에서 이용하세요.':'마을에서 상점을 이용할 수 있습니다.');
+  show('findShop',!nearby&&world.map.safe);
+  for(const b of all('#shop button'))b.disabled=!nearby;
+  $('sell').disabled=!nearby||!wallet.ore;
+  $('restore').disabled=!nearby;
+}
+function renderPeers(){
+  const list=Object.entries(world.peers);
+  put('count','같은 지역 '+(list.length+1)+'명');
+  const key=list.map(([id,v])=>[id,v.sid,v.n,level(v.q),v.x,v.y,closeEnough(world.p.pos,v)].join(':')).join(',');
+  if(key===prevPeers)return;
+  prevPeers=key;$('people').replaceChildren();
+  for(const [id,v] of list){
+    const row=el('div',undefined,'row'),near=closeEnough(world.p.pos,v);
+    const name=button(v.n+' · '+v.x+','+v.y,()=>{
+      const friend=world.peers[id];
+      if(!friend)return;
+      panels();
+      if(closeEnough(world.p.pos,friend))return toast('이미 교환할 수 있는 거리입니다.');
+      world.walk(friend.x,friend.y);toast(friend.n+' 님이 있던 위치로 이동합니다.');
+    },'text peer');
+    name.title=classes[v.k].name+' Lv.'+level(v.q)+' · 클릭하면 이 좌표로 이동';
+    row.append(name,button('교환',()=>act(()=>world.invite(id))));
+    row.lastElementChild.title=near?'교환 요청':'두 칸 이내로 다가가세요.';
+    $('people').append(row);
+  }
+}
+function renderDeal(d){
+  if(!d){
+    if(activePanel==='trade')panels();tradeRevision=null;return;
+  }
+  $('inviteDialog').close();
+  const mine=d.a===world.uid?'a':'b',other=mine==='a'?'b':'a';
+  const title=world.peers[d[other]]?.n||'친구';
+  const locked=d.phase===(mine==='a'?'lockA':'lockB');
+  const accepted=d.phase!=='request';
+  const changed=tradeRevision!==null&&tradeRevision!==d.rev;
+  tradeRevision=d.rev;
+  put('tradeTitle',title+' 님과 교환');
+  put('tradeInfo',!accepted?(mine==='b'?'교환 요청을 받았습니다.':'상대가 수락하기를 기다리는 중입니다.'):
+    locked?'확인했습니다. 상대의 확인을 기다립니다.':d.phase!=='offer'?'상대가 최종 확인했습니다.':changed?'새 제안입니다. 내용과 수량을 확인하세요.':'교환할 물품과 수량을 정하세요.');
+  const format=side=>Object.entries(bag).filter(([k])=>d[side+'_'+k]).map(([k,v])=>v+' × '+fmt(d[side+'_'+k])).join(', ')||'없음';
+  put('mine',format(mine));put('theirs',format(other));
+  show('accept',!accepted&&mine==='b');show('offers',accepted);
+  $('confirmTrade').disabled=locked;
+  put('confirmTrade',locked?'확인 완료':'최종 확인');
+  panels('trade');
+}
+function updateFocus(){
+  const id=world.selected,spec=world.map.mobs[id];
+  const hp=spec?activeHp(spec,world.mobs[id],world.time()):0;
+  show('target',!!hp);
+  if(hp)put('target',spec.name+' · '+fmt(hp)+' / '+fmt(spec.hp));else world.selected=null;
+}
+function travelInfo(){
+  if(!world?.p)return;
+  put('passes','이동 주문서 '+world.p.wallet.passes+'장 보유 · 이동 시 1장 사용');
+  put('mapTitle',world.map.name);
+  const spec=world.map.mobs.boss,row=world.mobs.boss;
+  put('boss',spec?(activeHp(spec,row,world.time())?spec.name+' 출현 중':spec.name+' 재출현까지 '+Math.ceil((respawn(spec,row)-world.time())/60000)+'분'):'');
+}
+function onWorld(type,payload){
+  if(type==='entered'){
+    show('gate',false);show('game');show('toast',false);
+    art.skin(world.p.kind);sounds.setZone(world.p.pos.z);
+    $('log').replaceChildren();
+    log(world.p.name+' 님이 친구 월드에 접속했습니다.');
+    log('바닥 클릭으로 이동 · 친구 클릭으로 교환 · /누구');
+    prevBag='';prevPeers='';$('people').replaceChildren();
+    renderPlayer();renderPeers();
+    if(world.deal)renderDeal(world.deal);else panels(innerWidth>950&&innerHeight>540?'party':'');
+    resize();$('world').focus();
+  }else if(type==='player'){renderPlayer();renderPeers();}
+  else if(type==='connection'||type==='saving'||type==='progress'){
+    status();
+    if(type==='progress'&&world?.p){
+      const pos=world.displayPos;
+      put('coords',pos.x+', '+pos.y);
+    }
+  }
+  else if(type==='map'){
+    board.setMap(world).catch(()=>toast('지도를 불러오지 못했습니다. 새로고침해 주세요.'));
+    sounds.setZone(payload);put('zone',world.map.name);updateFocus();
+    for(const opt of $('destination').options)opt.disabled=opt.value===payload;
+    if($('destination').selectedOptions[0]?.disabled)$('destination').value=payload===HOME?'ti_field':HOME;
+    travelInfo();prevPeers='?';renderPeers();
+  }else if(type==='peers')renderPeers();
+  else if(type==='mobs')updateFocus();
+  else if(type==='chat'){
+    const prefix=payload.privateMessage?(payload.sent?'[귓말 보냄] ':'[귓말] '):'';
+    log(prefix+payload.n+'  '+payload.text,true);
+    if(payload.privateMessage&&!payload.sent&&!$('chat').classList.contains('expanded'))$('chatToggle').classList.add('gold');
+  }
+  else if(type==='deal')renderDeal(payload);
+  else if(type==='attack')board.attack(payload);
+  else if(type==='used'){
+    const sound={potion:'eat',blade:'enwep',armor:'enwep',warp:'tel'}[payload];
+    if(sound)sounds.effect(sound);
+    if(payload==='warp')panels();
+  }
+  else if(type==='struck'){
+    sounds.effect(payload?'ebolt':world.p.kind==='elf'?'bow':'sword');
+    for(const id of ['attack','cast']){
+      const meter=$(id).querySelector('.cooldown');
+      meter?.animate([{transform:'scaleX(0)',opacity:1},{transform:'scaleX(1)',opacity:.6}],{duration:ATTACK_MS});
+    }
+  }
+  else if(type==='visit')panels(payload);
+  else if(type==='notice')toast(payload);
+  else if(type==='displaced')lobby('resume',payload);
+}
+function lobby(mode,msg){
+  show('gate');show('game',false);
+  show('classes',mode==='new'||mode==='login');
+  show('creation',mode==='new');show('continueBox',mode==='resume');
+  show('switch',!!auth?.currentUser);show('grant',mode==='new'||mode==='login');
+  show('login',mode==='login');show('retry',mode==='error');
+  $('login').disabled=mode!=='login';
+  put('network',__LOCAL__?'로컬 테스트':'Google 계정 연동');
+  if(mode==='resume'&&world?.p)put('resumeLabel',world.p.name+' · Lv.'+level(world.p.wallet.xp)+' · '+fmt(world.p.wallet.coins)+' 아데나');
+  show('mobileTip',mode==='login'&&/KAKAOTALK|NAVER\(|FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(navigator.userAgent));
+  put('subtitle',mode==='new'?'직업을 선택하고 새 캐릭터의 이름을 정하세요.':'같은 링크, 각자의 Google 계정으로 함께 플레이하세요.');
+  gateMessage(msg||'',mode==='error');
+  if(__LOCAL__)show('testUsers',mode==='login');
+  if(mode!=='login')$('chat').classList.remove('expanded');
+}
+async function identify(user){
+  const n=++authVersion;
+  world?.reset();world=null;
+  if($('resetDialog').open)$('resetDialog').close();
+  pending=0;pendingEnchant='';show('enchant',false);
+  stopKeys();$('name').value='';$('chatText').value='';$('log').replaceChildren();
+  sounds.bgm?.pause();
+  if(!user){lobby('login','계정별로 멀티 캐릭터가 자동 저장됩니다.');return;}
+  lobby('busy','캐릭터를 불러오는 중입니다.');
+  const client=new FriendsWorld(db,user.uid,maps,(...args)=>{if(n===authVersion)onWorld(...args);});
+  world=client;
+  try{
+    const p=await client.load();
+    if(n!==authVersion)return;
+    if(p)await client.join();else lobby('new','정착금은 캐릭터를 처음 만들 때 한 번 지급됩니다.');
+  }catch(e){if(n===authVersion)lobby('error',forUser(e));}
+}
+async function logout(){
+  ++authVersion;
+  await world?.leave();sounds.bgm?.pause();
+  await signOut(auth);
+}
+async function login(){
+  const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+  $('login').disabled=true;
+  try{
+    if(!__LOCAL__&&matchMedia('(pointer:coarse)').matches&&location.hostname.endsWith('.firebaseapp.com'))await signInWithRedirect(auth,provider);
+    else await signInWithPopup(auth,provider);
+  }catch(e){
+    if(e.code==='auth/popup-blocked'&&!__LOCAL__&&location.hostname.endsWith('.firebaseapp.com'))await signInWithRedirect(auth,provider);
+    else gateMessage(forUser(e),true);
+  }finally{$('login').disabled=false;}
+}
+function resize(){
+  const {width,height}=$('world').getBoundingClientRect();
+  board.resize(width,height,Math.min(2,devicePixelRatio||1));
+  placeHud();
+}
+function placeHud(){
+  const canvas=$('world').getBoundingClientRect();
+  board.hudBoxes=all('.top-left,#topRight,#zoom').map(node=>{
+    const {x,y,width:w,height:h}=node.getBoundingClientRect();
+    return {x:x-canvas.x+w/2,y:y-canvas.y+h/2,w:w+6,h:h+6};
+  });
+}
+function gameLoop(t){
+  requestAnimationFrame(gameLoop);
+  if(!world?.open||$('game').hidden||document.hidden)return;
+  // Keep 60 Hz displays at their native cadence, cap faster panels.
+  const interval=1000/60;
+  if(t+.5<(gameLoop.due||0))return;
+  gameLoop.due=Math.max(t-interval/2,gameLoop.due||t)+interval;
+  board.draw(world.time(),performance.now());
+  if(activePanel==='travel'&&t-(gameLoop.radar||0)>1000){travelInfo();gameLoop.radar=t;}
+}
+function warp(zone){
+  act(()=>world.use('warp',zone));
+}
+function hit(magic){
+  const w=world;
+  if(!w?.ready)return;
+  if(!w.selected){
+    const p=w.p.pos;
+    w.selected=Object.entries(w.map.mobs)
+      .filter(([id,spec])=>activeHp(spec,w.mobs[id],w.time()))
+      .sort(([,a],[,b])=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(p.x-b.x,p.y-b.y))[0]?.[0];
+    if(!w.selected){toast('이 지역에는 공격할 대상이 없습니다.');return;}
+  }
+  updateFocus();
+  w.approach(w.selected,magic);
+}
+function tap(x,y){
+  if(!world?.ready||world.deal)return;
+  const p=board.pick(x,y);if(!p)return;
+  if(innerWidth<711)panels();
+  if(p.kind==='mob'){world.selected=p.id;hit(false);}
+  else if(p.kind==='player')act(()=>world.invite(p.id));
+  else if(p.kind==='npc'){
+    if(p.id==='guard')toast('지도에서 이동할 지역을 선택하고 주문서를 사용하세요.');
+    else if(p.id==='ware')world.visit('vault');
+    else if(p.id==='shop'||p.id==='heal')world.visit('market');
+    else panels('travel');
+  }
+  else{
+    world.selected=null;updateFocus();
+    if(!tileOpen(world.map,p.x,p.y))return toast('이동할 수 없는 지형입니다.');
+    world.walk(p.x,p.y);
+  }
+}
+const arrows={ArrowUp:[-1,-1],ArrowRight:[1,-1],ArrowDown:[1,1],ArrowLeft:[-1,1],
+  KeyW:[-1,-1],KeyD:[1,-1],KeyS:[1,1],KeyA:[-1,1]};
+function stopKeys(){clearTimeout(holdTimer);moveVector=null;}
+function keyStep(){
+  if(!moveVector||!world?.ready||world.deal)return stopKeys();
+  const p=world.p.pos,[x,y]=moveVector;
+  if(tileOpen(world.map,p.x+x,p.y+y))world.walk(p.x+x,p.y+y);
+  else return stopKeys();
+  holdTimer=setTimeout(keyStep,travelMs(x,y));
+}
+function shortcuts(e){
+  if(e.defaultPrevented||!world?.ready||e.metaKey||e.ctrlKey||e.altKey||$('resetDialog').open||$('inviteDialog').open)return;
+  if(e.code==='Escape'){
+    if(document.activeElement===$('chatText')){$('chatText').blur();$('chat').classList.remove('expanded');}
+    else closePanel();
+    return;
+  }
+  if(e.target.matches('input,select,textarea,summary'))return;
+  if(e.code in arrows){
+    e.preventDefault();
+    if(!e.repeat){stopKeys();moveVector=arrows[e.code];keyStep();}
+    return;
+  }
+  if(e.code==='Enter'&&e.target.tagName==='BUTTON')return;
+  const fn={Space:()=>hit(false),F9:()=>hit(true),Digit1:()=>$('pot').click(),
+    KeyI:()=>panels('inventory',true),KeyM:()=>panels('travel',true),Enter:()=>{$('chat').classList.add('expanded');$('chatText').focus();}}[e.code];
+  if(fn&&!world.deal){e.preventDefault();if(!e.repeat)fn();}
+}
+function initControls(){
+  for(const c of all('[data-icon]'))art.icon(c,c.dataset.icon);
+  for(const id of ['attack','cast'])$(id).append(el('i',undefined,'cooldown'));
+  for(const [k,v] of Object.entries(classes))option($('newKind'),v.name,k);
+  for(const [id,label] of Object.entries(bag))option($('vaultItem'),label,id);
+  $('vaultItem').onchange=vaultInfo;
+  $('findVault').onclick=()=>{panels();world.visit('vault');};
+  $('findShop').onclick=()=>{panels();world.visit('market');};
+  for(const [id,out] of [['deposit',false],['withdraw',true]]){
+    $(id).onclick=()=>{
+      const item=$('vaultItem').value,qty=$('vaultQty').valueAsNumber;
+      act(()=>world.vault(item,qty,out),bag[item]+' '+fmt(qty)+(out?' 찾기 완료':' 맡기기 완료'));
+    };
+  }
+  for(const [id,map] of Object.entries(maps))option($('destination'),map.name,id);
+  for(const [id,cost] of Object.entries(prices)){
+    const row=el('div',undefined,'row');
+    row.append(icon(id),el('span',bag[id]+' · '+fmt(cost)),button('구입',()=>{
+      act(()=>world.use('buy_'+id),bag[id]+' 1개 구입');
+    }));
+    $('shop').append(row);
+  }
+  classesView();
+  $('login').onclick=()=>login().catch(e=>gateMessage(forUser(e),true));
+  $('logout').onclick=$('switch').onclick=()=>logout().catch(e=>toast(forUser(e)));
+  $('retry').onclick=()=>location.reload();
+  $('resume').onclick=()=>identify(auth.currentUser);
+  $('creation').onsubmit=async e=>{
+    e.preventDefault();
+    const w=world,n=authVersion;
+    if(!w||w.p||$('create').disabled)return;
+    $('create').disabled=true;
+    gateMessage('Google 계정에 캐릭터를 저장하고 있습니다.');
+    try{
+      await w.create($('name').value,kind);
+      if(authVersion===n)await w.join();
+    }catch(err){
+      if(authVersion!==n)return;
+      if(w.p)lobby('error',forUser(err));
+      else if(/permission.denied/i.test(err.code||err.message||'')){
+        if(await w.load().catch(()=>null))lobby('resume','이미 이 계정에 캐릭터가 있습니다.');
+        else gateMessage('이미 사용한 이름이거나 생성할 수 없는 이름입니다.',true);
+      }else gateMessage(forUser(err),true);
+    }finally{$('create').disabled=false;}
+  };
+  for(const btn of all('.invite'))btn.onclick=()=>{
+    stopKeys();world?.stop();
+    $('inviteDialog').showModal();
+  };
+  $('inviteClose').onclick=()=>$('inviteDialog').close();
+  for(const btn of all('.copy'))btn.onclick=async()=>{
+    const link=__LOCAL__?location.origin+'/':$('inviteURL').href;
+    try{await navigator.clipboard.writeText(link);toast('친구 초대 링크를 복사했습니다.');}
+    catch{toast(link);}
+  };
+  for(const btn of all('[data-panel]'))btn.onclick=()=>{
+    panels(btn.dataset.panel,true);
+    if(activePanel==='inventory')sounds.effect('inv_open');
+  };
+  for(const btn of all('.close'))btn.onclick=closePanel;
+  $('sound').onclick=()=>put('sound',sounds.toggle()?'소리 켬':'소리 끔');
+  $('zoomIn').onclick=()=>{board.zoom=Math.min(1.6,board.zoom+.15);};
+  $('zoomOut').onclick=()=>{board.zoom=Math.max(.65,board.zoom-.15);};
+  $('world').onpointerup=e=>{
+    if(e.button!==0)return;
+    const r=e.currentTarget.getBoundingClientRect();
+    tap(e.clientX-r.left,e.clientY-r.top);
+  };
+  $('world').oncontextmenu=e=>e.preventDefault();
+  $('attack').onclick=()=>hit(false);
+  $('cast').onclick=()=>hit(true);
+  $('pot').onclick=()=>act(()=>world.use('potion'),'물약을 사용했습니다.');
+  $('sell').onclick=()=>act(()=>world.use('sell'),'정령석을 판매했습니다.');
+  $('restore').onclick=()=>act(()=>world.use('restore'),'체력과 마력을 회복했습니다.');
+  $('warp').onclick=()=>warp($('destination').value);
+  $('return').onclick=()=>warp(HOME);
+  $('privateElf').onclick=()=>globalThis.DarkElfAssets.choose();
+  window.addEventListener('darkelf-asset-loaded',()=>toast('이 기기에 다크엘프 그래픽을 적용했습니다.'));
+  window.addEventListener('darkelf-asset-notice',e=>toast(e.detail));
+  $('chatToggle').onclick=()=>{
+    if(world?.deal)return;
+    $('chatToggle').classList.remove('gold');
+    panels();
+    if($('chat').classList.toggle('expanded')||innerWidth>710)$('chatText').focus();
+  };
+  $('say').onsubmit=e=>{
+    e.preventDefault();const text=$('chatText').value.trim();
+    if(!text)return;
+    const w=world;
+    act(async()=>{
+      await w.say(text);
+      if(w===world&&$('chatText').value.trim()===text)$('chatText').value='';
+    });
+  };
+  $('accept').onclick=()=>act(()=>world.trade('accept'));
+  $('cancelTrade').onclick=closePanel;
+  $('offerSet').onclick=()=>{
+    const d=world.deal;if(!d)return;
+    const prefix=world.uid===d.a?'a_':'b_';
+    const offer=Object.fromEntries(Object.keys(bag).map(k=>[k,d[prefix+k]]));
+    const id=$('offerItem').value,qty=$('offerQty').valueAsNumber;
+    if(!Object.hasOwn(offer,id)||!Number.isSafeInteger(qty)||qty<0||qty>world.p.wallet[id])return toast('보유 수량을 확인해 주세요.');
+    offer[id]=qty;
+    act(()=>world.trade('offer',offer));
+  };
+  $('confirmTrade').onclick=()=>act(()=>world.trade('confirm'));
+  $('replace').onclick=()=>{
+    if(!world.ready||world.deal||pending)return;
+    stopKeys();world.stop();
+    $('resetForm').reset();put('resetError','');
+    put('resetExplanation',world.p.name+'의 레벨, 가방과 창고의 물품이 사라집니다. 새 캐릭터로 교체하면 되돌릴 수 없습니다. 솔로 저장에는 영향이 없습니다.');
+    $('resetDialog').showModal();
+  };
+  $('resetClose').onclick=()=>$('resetDialog').close();
+  $('resetForm').onsubmit=async e=>{
+    e.preventDefault();
+    const w=world,n=authVersion;
+    if(!w?.ready||w.deal||w.p.name!==$('oldName').value.trim()){
+      put('resetError','현재 캐릭터 이름과 접속 상태를 확인하세요.');return;
+    }
+    const old=w.p.cid,name=$('newName').value,k=$('newKind').value;
+    $('resetDialog').close();lobby('busy','캐릭터를 교체하는 중입니다.');
+    try{
+      await w.leave();
+      if(n!==authVersion)return;
+      await w.create(name,k,old);
+      if(n===authVersion)await w.join();
+    }catch(err){
+      if(n!==authVersion)return;
+      await identify(auth.currentUser);
+      toast('교체하지 못했습니다. '+forUser(err));
+    }
+  };
+  document.addEventListener('keydown',shortcuts);
+  document.addEventListener('keyup',e=>{if(moveVector===arrows[e.code])stopKeys();});
+  window.addEventListener('blur',stopKeys);
+  new ResizeObserver(resize).observe($('scene'));
+  const hudWatcher=new ResizeObserver(placeHud);
+  for(const part of all('.top-left,#topRight,#zoom'))hudWatcher.observe(part);
+  new ResizeObserver(()=>{
+    document.documentElement.style.setProperty('--hud-height',$('hud').offsetHeight+'px');
+  }).observe($('hud'));
+  const fitKeyboard=()=>{
+    const v=window.visualViewport;
+    const keyboard=v&&Math.abs(v.scale-1)<.05&&document.activeElement?.matches('input,select');
+    document.documentElement.style.setProperty('--view-height',keyboard?Math.round(v.height)+'px':'100dvh');
+    if(keyboard&&$('gate').hidden&&document.activeElement===$('chatText'))$('chat').classList.add('expanded');
+  };
+  window.visualViewport?.addEventListener('resize',fitKeyboard);
+  document.addEventListener('focusin',fitKeyboard);
+  document.addEventListener('focusout',()=>requestAnimationFrame(fitKeyboard));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopKeys();world?.stop();}});
+  window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+}
+async function boot(){
+  if(!__LOCAL__&&'serviceWorker' in navigator){
+    navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(()=>{});
+  }
+  const [options,data]=await Promise.all([projectConfig(),fetch('/world-data.json?v=VERSION').then(r=>{
+    if(!r.ok)throw Error('월드 데이터를 읽을 수 없습니다.');return r.json();
+  }),art.init()]);
+  maps=data;
+  const app=initializeApp(options);
+  auth=getAuth(app);db=getDatabase(app);
+  if(__LOCAL__){
+    connectAuthEmulator(auth,'http://127.0.0.1:19099',{disableWarnings:true});
+    connectDatabaseEmulator(db,'127.0.0.1',19000);
+    await setPersistence(auth,browserSessionPersistence);
+    for(let i=1;i<=8;i++)$('testUsers').append(button('테스트 '+i,async()=>{
+      const token=JSON.stringify({sub:'browser'+i,email:'browser'+i+'@example.test',email_verified:true});
+      try{await signInWithCredential(auth,GoogleAuthProvider.credential(token));}
+      catch(err){gateMessage(err.code||'테스트 연결 실패',true);}
+    }));
+  }
+  initControls();
+  let authError;
+  if(!__LOCAL__)try{await getRedirectResult(auth);}catch(err){authError=err;}
+  onAuthStateChanged(auth,async user=>{
+    await identify(user);
+    if(!user&&authError){gateMessage(forUser(authError),true);authError=null;}
+  },err=>lobby('error',forUser(err)));
+  requestAnimationFrame(gameLoop);
+}
+boot().catch(err=>lobby('error',forUser(err)));
