@@ -21,7 +21,7 @@
 
 ## 개발 환경
 
-Node 24와 Java 21 이상에서 저장소 루트 기준으로 실행합니다.
+Node 24와 Java 25 이상에서 저장소 루트 기준으로 실행합니다.
 
 ```sh
 npm ci --ignore-scripts
