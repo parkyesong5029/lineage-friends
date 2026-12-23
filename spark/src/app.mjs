@@ -10,6 +10,7 @@ import {FriendsWorld} from './world.mjs';
 import {HOME,classes,prices,equipment,bag,level,activeHp,respawn,closeEnough,atEntry,travelMs,ATTACK_MS,tileOpen,atVault,maxHp,maxMp} from './realm.mjs';
 import {Classic,GameSound} from './classic.mjs';
 import {Board} from './board.mjs';
+import {bindJoystick} from './joystick.mjs';
 
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
 const show=(id,visible=true)=>{$(id).hidden=!visible;};
@@ -27,7 +28,7 @@ try{
   const choice=sessionStorage.getItem('friends-creation-class');
   if(Object.hasOwn(classes,choice))kind=choice;
 }catch{}
-let activePanel='',moveVector=null,holdTimer=null;
+let activePanel='',moveVector=null,holdTimer=null,joystick=null;
 const forUser=err=>{
   const code=err?.code;
   if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request')return 'Google 계정 선택 창을 닫았습니다.';
@@ -73,6 +74,7 @@ function option(select,title,value){select.append(new Option(title,value));}
 function panels(id='',toggle=false){
   if(world?.deal&&id!=='trade')return;
   if(toggle&&activePanel===id)id='';
+  if(id)joystick?.reset();
   activePanel=id;
   for(const panel of all('.panel'))panel.hidden=panel.id!==id;
   if(id==='travel')travelInfo();
@@ -257,12 +259,14 @@ function onWorld(type,payload){
   }else if(type==='player'){renderPlayer();renderPeers();}
   else if(type==='connection'||type==='saving'||type==='progress'){
     status();
+    if(type==='connection'&&!world?.ready)joystick?.reset();
     if(type==='progress'&&world?.p){
       const pos=world.displayPos;
       put('coords',pos.x+', '+pos.y);
     }
   }
   else if(type==='map'){
+    joystick?.reset();
     board.setMap(world).catch(()=>toast('지도를 불러오지 못했습니다. 새로고침해 주세요.'));
     sounds.setZone(payload);put('zone',world.map.name);updateFocus();
     for(const opt of $('destination').options)opt.disabled=opt.value===payload;
@@ -294,6 +298,7 @@ function onWorld(type,payload){
   else if(type==='displaced')lobby('resume',payload);
 }
 function lobby(mode,msg){
+  joystick?.reset();
   show('gate');show('game',false);
   show('classes',mode==='new'||mode==='login');
   show('creation',mode==='new');show('continueBox',mode==='resume');
@@ -348,7 +353,7 @@ function resize(){
 }
 function placeHud(){
   const canvas=$('world').getBoundingClientRect();
-  board.hudBoxes=all('.top-left,#topRight,#zoom').map(node=>{
+  board.hudBoxes=all('.top-left,#topRight,#zoom,#joystick').filter(node=>node.getClientRects().length).map(node=>{
     const {x,y,width:w,height:h}=node.getBoundingClientRect();
     return {x:x-canvas.x+w/2,y:y-canvas.y+h/2,w:w+6,h:h+6};
   });
@@ -367,6 +372,7 @@ function warp(zone){
   act(()=>world.use('warp',zone));
 }
 function hit(magic){
+  joystick?.reset();
   const w=world;
   if(!w?.ready)return;
   if(!w.selected){
@@ -417,7 +423,7 @@ function shortcuts(e){
   if(e.target.matches('input,select,textarea,summary'))return;
   if(e.code in arrows){
     e.preventDefault();
-    if(!e.repeat){stopKeys();moveVector=arrows[e.code];keyStep();}
+    if(!e.repeat){joystick?.reset();stopKeys();moveVector=arrows[e.code];keyStep();}
     return;
   }
   if(e.code==='Enter'&&e.target.tagName==='BUTTON')return;
@@ -426,6 +432,13 @@ function shortcuts(e){
   if(fn&&!world.deal){e.preventDefault();if(!e.repeat)fn();}
 }
 function initControls(){
+  const base=$('joystick'),knob=$('joystickKnob');
+  joystick=bindJoystick(base,knob,{
+    start(){stopKeys();if(world?.ready&&!world.deal){if(activePanel)panels();world.stop();world.selected=null;updateFocus();}},
+    change(dir){if(!world?.ready||world.deal||activePanel||$('resetDialog').open||$('inviteDialog').open)return joystick.reset();
+      if(dir)world.input.steer(...dir);else world.stop();},
+    stop(){if(world?.input.goal?.steer)world.stop();}
+  });
   for(const c of all('[data-icon]'))art.icon(c,c.dataset.icon);
   for(const id of ['attack','cast'])$(id).append(el('i',undefined,'cooldown'));
   for(const [k,v] of Object.entries(classes))option($('newKind'),v.name,k);
@@ -471,7 +484,7 @@ function initControls(){
     }finally{$('create').disabled=false;}
   };
   for(const btn of all('.invite'))btn.onclick=()=>{
-    stopKeys();world?.stop();
+    joystick?.reset();stopKeys();world?.stop();
     $('inviteDialog').showModal();
   };
   $('inviteClose').onclick=()=>$('inviteDialog').close();
@@ -488,11 +501,16 @@ function initControls(){
   $('sound').onclick=()=>put('sound',sounds.toggle()?'소리 켬':'소리 끔');
   $('zoomIn').onclick=()=>{board.zoom=Math.min(1.6,board.zoom+.15);};
   $('zoomOut').onclick=()=>{board.zoom=Math.max(.65,board.zoom-.15);};
+  const canvasPointers=new Set();
+  $('world').onpointerdown=e=>{if(e.button===0&&!joystick?.active)canvasPointers.add(e.pointerId);};
   $('world').onpointerup=e=>{
-    if(e.button!==0)return;
+    const startedHere=canvasPointers.delete(e.pointerId);
+    if(!startedHere||e.button!==0||joystick?.active)return;
     const r=e.currentTarget.getBoundingClientRect();
     tap(e.clientX-r.left,e.clientY-r.top);
   };
+  window.addEventListener('pointerup',e=>canvasPointers.delete(e.pointerId));
+  window.addEventListener('pointercancel',e=>canvasPointers.delete(e.pointerId));
   $('world').oncontextmenu=e=>e.preventDefault();
   $('attack').onclick=()=>hit(false);
   $('cast').onclick=()=>hit(true);
@@ -506,6 +524,7 @@ function initControls(){
   window.addEventListener('darkelf-asset-notice',e=>toast(e.detail));
   $('chatToggle').onclick=()=>{
     if(world?.deal)return;
+    joystick?.reset();
     $('chatToggle').classList.remove('gold');
     panels();
     if($('chat').classList.toggle('expanded')||innerWidth>710)$('chatText').focus();
@@ -533,7 +552,7 @@ function initControls(){
   $('confirmTrade').onclick=()=>act(()=>world.trade('confirm'));
   $('replace').onclick=()=>{
     if(!world.ready||world.deal||pending)return;
-    stopKeys();world.stop();
+    joystick?.reset();stopKeys();world.stop();
     $('resetForm').reset();put('resetError','');
     put('resetExplanation',world.p.name+'의 레벨, 가방과 창고의 물품이 사라집니다. 새 캐릭터로 교체하면 되돌릴 수 없습니다. 솔로 저장에는 영향이 없습니다.');
     $('resetDialog').showModal();
@@ -560,10 +579,10 @@ function initControls(){
   };
   document.addEventListener('keydown',shortcuts);
   document.addEventListener('keyup',e=>{if(moveVector===arrows[e.code])stopKeys();});
-  window.addEventListener('blur',stopKeys);
+  window.addEventListener('blur',()=>{joystick?.reset();stopKeys();});
   new ResizeObserver(resize).observe($('scene'));
   const hudWatcher=new ResizeObserver(placeHud);
-  for(const part of all('.top-left,#topRight,#zoom'))hudWatcher.observe(part);
+  for(const part of all('.top-left,#topRight,#zoom,#joystick'))hudWatcher.observe(part);
   new ResizeObserver(()=>{
     document.documentElement.style.setProperty('--hud-height',$('hud').offsetHeight+'px');
   }).observe($('hud'));
@@ -574,9 +593,10 @@ function initControls(){
     if(keyboard&&$('gate').hidden&&document.activeElement===$('chatText'))$('chat').classList.add('expanded');
   };
   window.visualViewport?.addEventListener('resize',fitKeyboard);
-  document.addEventListener('focusin',fitKeyboard);
+  document.addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea'))joystick?.reset();fitKeyboard();});
   document.addEventListener('focusout',()=>requestAnimationFrame(fitKeyboard));
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopKeys();world?.stop();}});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){joystick?.reset();stopKeys();world?.stop();}});
+  window.addEventListener('pagehide',()=>joystick?.reset());
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 }
 async function boot(){
