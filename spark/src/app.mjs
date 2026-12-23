@@ -105,15 +105,24 @@ function classesView(){
 function renderPlayer(){
   if(!world?.p)return;
   const {name,kind:k,pos,wallet:w}=world.p,lv=level(w.xp);
-  put('charName',name);put('rank','Lv.'+lv+' '+classes[k].name);put('hp','HP '+w.hp+' / '+maxHp(lv));put('mp','MP '+w.mp+' / '+maxMp(lv));
+  put('charName',name);put('rank','LV '+lv);put('className',classes[k].name);put('armorLevel','갑옷 +'+w.armor);put('hp','HP '+w.hp+' / '+maxHp(lv));put('mp','MP '+w.mp+' / '+maxMp(lv));
   $('hpBar').style.width=w.hp/maxHp(lv)*100+'%';$('mpBar').style.width=w.mp/maxMp(lv)*100+'%';
   put('coins',fmt(w.coins)+' 아데나');
-  put('xp','EXP '+fmt(w.xp));
-  $('xp').title='다음 레벨까지 '+fmt(lv*(lv+1)*50-w.xp);
+  const start=lv*(lv-1)*50,end=lv*(lv+1)*50,percent=Math.max(0,Math.min(100,(w.xp-start)/(end-start)*100));
+  $('xpBar').style.width=percent+'%';
+  put('xp',percent.toFixed(1)+'%');
+  $('xp').title='EXP '+fmt(w.xp)+' · 다음 레벨까지 '+fmt(Math.max(0,end-w.xp));
+  const morphed=w.morph>0&&world.time()<w.morph+300000;
+  put('morphBadge',morphed?'변신 중':'미변신');
+  put('morphStatus',morphed?'현재 변신 중 · '+Math.ceil((w.morph+300000-world.time())/1000)+'초 남음':'현재 변신하지 않았습니다.');
+  put('statusDetails',name+' · '+classes[k].name+' · LV '+lv+'\nHP '+w.hp+' / '+maxHp(lv)+'   MP '+w.mp+' / '+maxMp(lv)+'\nEXP '+fmt(w.xp)+' ('+percent.toFixed(1)+'%)\n무기 +'+w.blade+'   갑옷 +'+w.armor+'\n아데나 '+fmt(w.coins));
   const location=world.displayPos;
   put('coords',location.x+', '+location.y);
   put('zone',world.map.name);
-  put('potCount','물약 '+w.potions);
+  put('zoneBadge',world.map.safe?'안전 지역':'일반 지역');
+  $('zoneBadge').classList.toggle('safe',world.map.safe);
+  put('potCount','빨물 '+w.potions);
+  put('passCount','이동 '+w.passes);
   put('playerInfo',name+' · '+classes[k].name+' Lv.'+lv+' · '+fmt(w.coins)+' 아데나 · 경험치 '+fmt(w.xp));
   status();updateFocus();
   // Keep the bag DOM and selected item stable on position and combat echoes.
@@ -254,7 +263,7 @@ function onWorld(type,payload){
     log('바닥 클릭으로 이동 · 친구 클릭으로 교환 · /누구');
     prevBag='';prevPeers='';$('people').replaceChildren();
     renderPlayer();renderPeers();
-    if(world.deal)renderDeal(world.deal);else panels(innerWidth>950&&innerHeight>540?'party':'');
+    if(world.deal)renderDeal(world.deal);else panels();
     resize();$('world').focus();
   }else if(type==='player'){renderPlayer();renderPeers();}
   else if(type==='connection'||type==='saving'||type==='progress'){
@@ -353,7 +362,7 @@ function resize(){
 }
 function placeHud(){
   const canvas=$('world').getBoundingClientRect();
-  board.hudBoxes=all('.top-left,#topRight,#zoom,#joystick').filter(node=>node.getClientRects().length).map(node=>{
+  board.hudBoxes=all('.top-left,#topRight,#zoom,#joystick,#touchActions').filter(node=>node.getClientRects().length).map(node=>{
     const {x,y,width:w,height:h}=node.getBoundingClientRect();
     return {x:x-canvas.x+w/2,y:y-canvas.y+h/2,w:w+6,h:h+6};
   });
@@ -427,8 +436,10 @@ function shortcuts(e){
     return;
   }
   if(e.code==='Enter'&&e.target.tagName==='BUTTON')return;
-  const fn={Space:()=>hit(false),F9:()=>hit(true),Digit1:()=>$('pot').click(),
-    KeyI:()=>panels('inventory',true),KeyM:()=>panels('travel',true),Enter:()=>{$('chat').classList.add('expanded');$('chatText').focus();}}[e.code];
+  const fn={Space:()=>hit(false),F5:()=>$('pot').click(),F9:()=>hit(true),Digit1:()=>$('pot').click(),Digit5:()=>hit(true),
+    F11:()=>panels('travel',true),Digit7:()=>panels('travel',true),F12:()=>$('quickReturn').click(),Digit8:()=>$('quickReturn').click(),
+    KeyI:()=>panels('inventory',true),Tab:document.activeElement===$('world')?()=>panels('inventory',true):null,
+    KeyC:()=>panels('statsPanel',true),KeyM:()=>panels('travel',true),Enter:()=>{$('chat').classList.add('expanded');$('chatText').focus();}}[e.code];
   if(fn&&!world.deal){e.preventDefault();if(!e.repeat)fn();}
 }
 function initControls(){
@@ -499,6 +510,26 @@ function initControls(){
   };
   for(const btn of all('.close'))btn.onclick=closePanel;
   $('sound').onclick=()=>put('sound',sounds.toggle()?'소리 켬':'소리 끔');
+  const coarse=matchMedia('(any-pointer:coarse)');
+  let padOverride=null;
+  const updatePad=()=>{
+    const on=padOverride??coarse.matches;
+    if(!on)joystick?.reset();
+    $('game').classList.toggle('pad-on',on);
+    $('padToggle').setAttribute('aria-pressed',String(on));placeHud();
+  };
+  $('padToggle').onclick=()=>{padOverride=!$('game').classList.contains('pad-on');updatePad();};
+  coarse.addEventListener('change',updatePad);updatePad();
+  $('fullscreen').onclick=async()=>{
+    try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else toast('이 브라우저에서는 전체화면을 지원하지 않습니다.');}
+    catch{toast('전체화면을 사용할 수 없습니다.');}
+  };
+  for(const btn of all('[data-action]'))btn.onclick=()=>{
+    if(!world?.ready||world.deal)return;
+    if(activePanel)panels();
+    $(btn.dataset.action).click();
+  };
+  $('quickReturn').onclick=()=>{if(world?.ready&&!world.deal){panels('travel');$('return').focus({preventScroll:true});}};
   $('zoomIn').onclick=()=>{board.zoom=Math.min(1.6,board.zoom+.15);};
   $('zoomOut').onclick=()=>{board.zoom=Math.max(.65,board.zoom-.15);};
   const canvasPointers=new Set();
@@ -512,9 +543,9 @@ function initControls(){
   window.addEventListener('pointerup',e=>canvasPointers.delete(e.pointerId));
   window.addEventListener('pointercancel',e=>canvasPointers.delete(e.pointerId));
   $('world').oncontextmenu=e=>e.preventDefault();
-  $('attack').onclick=()=>hit(false);
-  $('cast').onclick=()=>hit(true);
-  $('pot').onclick=()=>act(()=>world.use('potion'),'물약을 사용했습니다.');
+  $('attack').onclick=()=>{if(!world?.deal)hit(false);};
+  $('cast').onclick=()=>{if(!world?.deal)hit(true);};
+  $('pot').onclick=()=>{if(!world?.deal)act(()=>world.use('potion'),'물약을 사용했습니다.');};
   $('sell').onclick=()=>act(()=>world.use('sell'),'정령석을 판매했습니다.');
   $('restore').onclick=()=>act(()=>world.use('restore'),'체력과 마력을 회복했습니다.');
   $('warp').onclick=()=>warp($('destination').value);
@@ -527,7 +558,7 @@ function initControls(){
     joystick?.reset();
     $('chatToggle').classList.remove('gold');
     panels();
-    if($('chat').classList.toggle('expanded')||innerWidth>710)$('chatText').focus();
+    if($('chat').classList.toggle('expanded')||matchMedia('(min-width: 711px), (orientation: landscape) and (min-width: 540px)').matches)$('chatText').focus();
   };
   $('say').onsubmit=e=>{
     e.preventDefault();const text=$('chatText').value.trim();
@@ -582,7 +613,7 @@ function initControls(){
   window.addEventListener('blur',()=>{joystick?.reset();stopKeys();});
   new ResizeObserver(resize).observe($('scene'));
   const hudWatcher=new ResizeObserver(placeHud);
-  for(const part of all('.top-left,#topRight,#zoom,#joystick'))hudWatcher.observe(part);
+  for(const part of all('.top-left,#topRight,#zoom,#joystick,#touchActions'))hudWatcher.observe(part);
   new ResizeObserver(()=>{
     document.documentElement.style.setProperty('--hud-height',$('hud').offsetHeight+'px');
   }).observe($('hud'));
