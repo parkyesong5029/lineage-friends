@@ -75,15 +75,26 @@
         </div>
       </section>
       <section id="inventory" class="frame panel" hidden>
-        <div class="titlebar"><b>⚔ 인벤토리 &amp; 착용 장비 [Tab]</b><button class="close" aria-label="닫기">✕</button></div>
+        <div class="titlebar"><b>⚔ 인벤토리 &amp; 착용 장비 [Tab]</b><div class="row titlebar-meta"><span id="invSummary" class="mono-meta"></span><button class="close" aria-label="닫기">✕</button></div></div>
         <div class="inside bag-layout">
           <div class="bag-column"><div class="row bag-heading"><b>장비창</b><span id="gearSummary"></span></div><div id="equipped"></div><button class="wide" data-panel="vault">창고</button></div>
           <div class="bag-column"><div id="bagFilters" aria-label="아이템 분류"><button type="button" data-filter="all" aria-pressed="true" class="gold">전체</button><button type="button" data-filter="equip" aria-pressed="false">장비</button><button type="button" data-filter="scroll" aria-pressed="false">주문서</button><button type="button" data-filter="book" aria-pressed="false">마법서</button><button type="button" data-filter="consumable" aria-pressed="false">소비</button></div><div id="enchant" hidden></div><div id="items"></div><p id="emptyBag" hidden>이 분류에 보유한 아이템이 없습니다.</p></div>
         </div>
       </section>
       <section id="statsPanel" class="frame panel" hidden>
-        <div class="titlebar"><b>⚜ 캐릭터 상태창 &amp; 1.63 변신 [C]</b><button class="close" aria-label="닫기">×</button></div>
-        <div class="inside"><div class="inset status-section"><b>능력치</b><div id="statusDetails"></div></div><div class="inset status-section"><b>1.63 변신 도감 (변신 주문서 소모)</b><p id="morphStatus"></p><button class="wide" data-panel="inventory">가방에서 변신 주문서 사용</button></div></div>
+        <div class="titlebar"><b>⚜ 캐릭터 상태창 &amp; 1.63 변신 [C]</b><button class="close" aria-label="닫기">✕</button></div>
+        <div class="inside">
+          <div class="inset status-section">
+            <div class="row section-head"><b>능력치 (장비 · 레벨 반영)</b><span id="statusLevel" class="mono-gold"></span></div>
+            <div id="statusDetails"></div>
+            <div id="statusDerived"></div>
+          </div>
+          <div class="inset status-section">
+            <div class="row section-head"><b>1.63 변신 도감 (변신 주문서 소모)</b><span id="morphStatus" class="morph-state"></span></div>
+            <div id="morphGrid"></div>
+            <button class="wide" data-panel="inventory">가방에서 변신 주문서 사용</button>
+          </div>
+        </div>
       </section>
       <section id="magicPanel" class="frame panel" hidden>
         <div class="titlebar"><b>📖 마법서 (1.63 마법) [M]</b><button class="close" aria-label="닫기">×</button></div>
@@ -103,12 +114,23 @@
         </div>
       </section>
       <section id="market" class="frame panel" hidden>
-        <div class="titlebar"><b>마을 상점</b><button class="close" aria-label="닫기">×</button></div>
+        <div class="titlebar"><b>🏪 잡화 · 무기 상점 (판도라)</b><button class="close" aria-label="닫기">✕</button></div>
         <div class="inside">
+          <div class="row shop-toolbar">
+            <div id="shopFilters" aria-label="상점 분류">
+              <button type="button" data-shop-filter="all" aria-pressed="true" class="gold">전체</button>
+              <button type="button" data-shop-filter="consumable" aria-pressed="false">물약</button>
+              <button type="button" data-shop-filter="scroll" aria-pressed="false">주문서</button>
+              <button type="button" data-shop-filter="sell" aria-pressed="false">💰 판매</button>
+            </div>
+            <span id="shopGold" class="mono-gold">0 A</span>
+          </div>
           <p id="marketWhere">마을 입구나 잡화 상인 근처에서 이용하세요.</p>
           <button class="wide gold" id="findShop" hidden>잡화 상인에게 가기</button>
-          <div id="shop"></div>
-          <button class="wide" id="sell">정령석 1개 판매 · 95 아데나</button>
+          <div id="shop" class="inset"></div>
+          <div id="shopSellBox" class="inset">
+            <div class="row shop-row"><canvas data-icon="ore" width="28" height="28"></canvas><div class="item-meta"><b>정령석 판매</b><small>보유 수량: <span id="shopOreCount">0</span>개 · 개당 95 A</small></div><button class="gold" id="sell">판매</button></div>
+          </div>
           <button class="wide" id="restore">체력·마력 회복 · 무료</button>
         </div>
       </section>

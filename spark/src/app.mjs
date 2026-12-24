@@ -7,7 +7,7 @@ import {
 import {getDatabase,connectDatabaseEmulator} from 'firebase/database';
 import {projectConfig} from './config.mjs';
 import {FriendsWorld} from './world.mjs';
-import {HOME,classes,prices,equipment,bag,level,activeHp,respawn,closeEnough,atEntry,travelMs,ATTACK_MS,tileOpen,atVault,maxHp,maxMp} from './realm.mjs';
+import {HOME,classes,prices,equipment,bag,level,activeHp,respawn,closeEnough,atEntry,travelMs,ATTACK_MS,tileOpen,atVault,maxHp,maxMp,range} from './realm.mjs';
 import {Classic,GameSound} from './classic.mjs';
 import {Board} from './board.mjs';
 import {bindJoystick} from './joystick.mjs';
@@ -29,7 +29,17 @@ try{
   const choice=sessionStorage.getItem('friends-creation-class');
   if(Object.hasOwn(classes,choice))kind=choice;
 }catch{}
-let activePanel='',moveVector=null,holdTimer=null,joystick=null,uiLayout=null,bagFilter='all';
+let activePanel='',moveVector=null,holdTimer=null,joystick=null,uiLayout=null,bagFilter='all',shopFilter='all';
+const itemDesc={
+  coins:'화폐 · 상점 거래 및 교환에 사용',
+  potions:'HP 회복 · F5 단축키 사용 가능',
+  ore:'전리품 · 마을 상점에 95 A 판매',
+  passes:'지역 이동 · F11 단축키 사용 가능',
+  bladeScroll:'무기 +1 강화 (최대 +9)',
+  armorScroll:'갑옷 +1 강화 (최대 +9)',
+  morphScroll:'5분간 외형 변신'
+};
+const itemCat=id=>id==='potions'?'consumable':(id==='passes'||id.endsWith('Scroll'))?'scroll':'etc';
 const forUser=err=>{
   const code=err?.code;
   if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request')return 'Google 계정 선택 창을 닫았습니다.';
@@ -115,8 +125,9 @@ function renderPlayer(){
   $('xp').title='EXP '+fmt(w.xp)+' · 다음 레벨까지 '+fmt(Math.max(0,end-w.xp));
   const morphed=w.morph>0&&world.time()<w.morph+300000;
   put('morphBadge',morphed?'변신 중':'미변신');
-  put('morphStatus',morphed?'현재 변신 중 · '+Math.ceil((w.morph+300000-world.time())/1000)+'초 남음':'현재 변신하지 않았습니다.');
-  put('statusDetails',name+' · '+classes[k].name+' · LV '+lv+'\nHP '+w.hp+' / '+maxHp(lv)+'   MP '+w.mp+' / '+maxMp(lv)+'\nEXP '+fmt(w.xp)+' ('+percent.toFixed(1)+'%)\n무기 +'+w.blade+'   갑옷 +'+w.armor+'\n아데나 '+fmt(w.coins));
+  put('morphStatus',morphed?'변신 중 · '+Math.ceil((w.morph+300000-world.time())/1000)+'초':'미변신');
+  put('statusLevel','LV '+lv+' · '+classes[k].name);
+  renderStatusPanel(name,k,lv,w,percent,morphed);
   const location=world.displayPos;
   put('coords',location.x+', '+location.y);
   put('zone',world.map.name);
@@ -126,7 +137,9 @@ function renderPlayer(){
   put('passCount','이동 '+w.passes);
   put('playerInfo',name+' · '+classes[k].name+' Lv.'+lv+' · '+fmt(w.coins)+' 아데나 · 경험치 '+fmt(w.xp));
   put('characterCard',name+' · '+classes[k].name+' · LV '+lv);
-  put('gearSummary','무기 +'+w.blade+' · 갑옷 +'+w.armor);
+  put('gearSummary',w.blade+'검 '+w.armor+'셋');
+  put('shopGold',fmt(w.coins)+' A');
+  put('shopOreCount',fmt(w.ore));
   status();updateFocus();
   // Keep the bag DOM and selected item stable on position and combat echoes.
   const key=[k,w.blade,w.armor,...Object.keys(bag).map(id=>w[id])].join(':');
@@ -137,6 +150,55 @@ function renderPlayer(){
     if(atEntry(world.map,pos.x,pos.y))panels('market');else panels('travel');
   }
 }
+function renderStatusPanel(name,k,lv,w,percent,morphed){
+  const grid=$('statusDetails');
+  grid.replaceChildren();
+  const baseStats=[
+    ['HP',w.hp+' / '+maxHp(lv)],
+    ['MP',w.mp+' / '+maxMp(lv)],
+    ['EXP',percent.toFixed(1)+'%'],
+    ['무기','+'+w.blade+' '+classes[k].weapon],
+    ['갑옷','+'+w.armor+' 갑옷'],
+    ['아데나',fmt(w.coins)+' A']
+  ];
+  for(const [lbl,val] of baseStats){
+    const cell=el('div',undefined,'stat-cell');
+    cell.append(el('span',lbl,'stat-label'),el('b',val,'stat-val'));
+    grid.append(cell);
+  }
+  const melee=(k==='knight'?17:14)+w.blade*3+Math.floor(lv/3);
+  const magic=(k==='wizard'?32:20)+w.blade*3+Math.floor(lv/3);
+  const derived=$('statusDerived');
+  derived.replaceChildren();
+  for(const [lbl,val] of [
+    ['근접/활 피해',String(melee)],
+    ['마법 피해',String(magic)],
+    ['피해 감소',String(w.armor*2)],
+    ['공격 사거리',range(k,false).toFixed(1)+'칸']
+  ]){
+    const cell=el('div',undefined,'derived-cell');
+    cell.append(el('span',lbl),el('b',val));
+    derived.append(cell);
+  }
+  const mGrid=$('morphGrid');
+  mGrid.replaceChildren();
+  const morphName=k==='elf'?'다크엘프':'데스나이트';
+  const morphKey=k==='elf'?'darkelf':'deathknight';
+  const card=el('button',undefined,'morph-card'+(morphed?' active':''));
+  card.type='button';
+  card.disabled=!w.morphScroll;
+  const preview=el('canvas');preview.width=56;preview.height=56;
+  const ctx=preview.getContext('2d');ctx.imageSmoothingEnabled=false;
+  art.draw(ctx,morphKey,28,50,4,0.8,false,0,null,false);
+  const meta=el('div',undefined,'item-meta');
+  meta.append(el('b',morphName+' (변신)'),el('small','주문서 보유: '+fmt(w.morphScroll)+'장 · 5분 지속'));
+  card.append(preview,meta);
+  card.onclick=()=>{
+    if(!world?.p?.wallet.morphScroll)return toast('변신 주문서가 없습니다.');
+    act(()=>world.use('morph'),'5분간 변신합니다.');
+  };
+  mGrid.append(card);
+}
 function renderGear(){
   const {wallet:w,kind:k}=world.p;
   if(pendingEnchant&&!w[pendingEnchant])pendingEnchant='';
@@ -144,14 +206,29 @@ function renderGear(){
   $('equipped').replaceChildren();$('enchant').replaceChildren();
   show('enchant',!!target);
   const weapon={knight:'wp_longsword',prince:'wp_rapier',elf:'wp_elven_bow',wizard:'wp_mana_staff'}[k];
-  for(const [slot,key,txt] of [['blade',weapon,classes[k].weapon],['armor','armor','갑옷']]){
-    const match=slot===target;
+  const slots=[
+    ['blade',weapon,'무기','+'+w.blade+' '+classes[k].weapon,true],
+    [null,null,'투구','비어 있음',false],
+    [null,null,'티셔츠','비어 있음',false],
+    ['armor','armor','갑옷','+'+w.armor+' 갑옷',true],
+    [null,null,'망토','비어 있음',false],
+    [null,null,'방패','비어 있음',false],
+    [null,null,'장갑','비어 있음',false],
+    [null,null,'부츠','비어 있음',false],
+    [null,null,'반지','비어 있음',false]
+  ];
+  for(const [slot,key,slotLabel,txt,active] of slots){
+    const match=active&&slot===target;
     const row=match?button('',()=>{
       if(equipment[pendingEnchant]!==slot)return;
       pendingEnchant='';renderGear();
       act(()=>world.use(slot),'장비 강화 완료');
-    },'equipment row gold'):el('div',undefined,'equipment row');
-    row.append(icon(key),el('span','+'+w[slot]+' '+txt),el('small',match?'강화':'착용 중'));
+    },'equipment eq-slot gold'):el('div',undefined,'equipment eq-slot'+(active?'':' eq-empty'));
+    if(active)row.append(icon(key,22));
+    const meta=el('div',undefined,'eq-meta');
+    meta.append(el('small',slotLabel),el('span',txt));
+    row.append(meta);
+    if(match)row.append(el('em','강화'));
     $('equipped').append(row);
   }
   if(target)$('enchant').append(el('span','위에서 강화할 장비를 누르세요.'),
@@ -173,12 +250,16 @@ function renderBag(){
   const {wallet:w}=world.p;
   $('items').replaceChildren();$('offerItem').replaceChildren();
   renderGear();
+  let kinds=0;
   for(const [id,label] of Object.entries(bag)){
     if(!w[id])continue;
+    kinds++;
     option($('offerItem'),label+' × '+fmt(w[id]),id);
-    const row=el('div',undefined,'row');
-    row.dataset.category=id==='potions'?'consumable':(id==='passes'||id.endsWith('Scroll'))?'scroll':'etc';
-    row.append(icon(id),el('span',label+' × '+fmt(w[id])));
+    const row=el('div',undefined,'row bag-row');
+    row.dataset.category=itemCat(id);
+    const meta=el('div',undefined,'item-meta');
+    meta.append(el('b',label+' × '+fmt(w[id])),el('small',itemDesc[id]||''));
+    row.append(icon(id),meta);
     if(id!=='coins'&&id!=='ore'){
       row.append(button('사용',()=>{
         if(id==='passes')return panels('travel');
@@ -190,10 +271,11 @@ function renderBag(){
           return;
         }
         act(()=>world.use(id==='potions'?'potion':'morph'),id==='potions'?'물약을 사용했습니다.':'5분간 변신합니다.');
-      }));
+      },'gold'));
     }
     $('items').append(row);
   }
+  put('invSummary','보유 '+kinds+'종');
   filterBag();
 }
 function vaultInfo(){
@@ -206,6 +288,18 @@ function vaultInfo(){
   $('deposit').disabled=!nearby||!wallet[id];
   $('withdraw').disabled=!nearby||!box[id];
 }
+function filterShop(){
+  const sellOnly=shopFilter==='sell';
+  show('shop',!sellOnly);
+  show('shopSellBox',shopFilter==='all'||sellOnly);
+  for(const row of all('#shop [data-category]')){
+    row.hidden=shopFilter!=='all'&&row.dataset.category!==shopFilter;
+  }
+  for(const btn of all('#shopFilters [data-shop-filter]')){
+    const on=btn.dataset.shopFilter===shopFilter;
+    btn.classList.toggle('gold',on);btn.setAttribute('aria-pressed',String(on));
+  }
+}
 function marketInfo(){
   if(!world?.p)return;
   const {pos,wallet}=world.p;
@@ -215,6 +309,7 @@ function marketInfo(){
   for(const b of all('#shop button'))b.disabled=!nearby;
   $('sell').disabled=!nearby||!wallet.ore;
   $('restore').disabled=!nearby;
+  filterShop();
 }
 function renderPeers(){
   const list=Object.entries(world.peers);
@@ -486,12 +581,16 @@ function initControls(){
   }
   for(const [id,map] of Object.entries(maps))option($('destination'),map.name,id);
   for(const [id,cost] of Object.entries(prices)){
-    const row=el('div',undefined,'row');
-    row.append(icon(id),el('span',bag[id]+' · '+fmt(cost)),button('구입',()=>{
+    const row=el('div',undefined,'row shop-row');
+    row.dataset.category=itemCat(id);
+    const meta=el('div',undefined,'item-meta');
+    meta.append(el('b',bag[id]),el('small',itemDesc[id]||''));
+    row.append(icon(id),meta,button(fmt(cost)+'A',()=>{
       act(()=>world.use('buy_'+id),bag[id]+' 1개 구입');
-    }));
+    },'gold shop-buy'));
     $('shop').append(row);
   }
+  filterShop();
   classesView();
   $('login').onclick=()=>login().catch(e=>gateMessage(forUser(e),true));
   $('logout').onclick=$('switch').onclick=()=>logout().catch(e=>toast(forUser(e)));
@@ -531,6 +630,7 @@ function initControls(){
   };
   for(const btn of all('.close'))btn.onclick=closePanel;
   for(const btn of all('#bagFilters [data-filter]'))btn.onclick=()=>{bagFilter=btn.dataset.filter;filterBag();};
+  for(const btn of all('#shopFilters [data-shop-filter]'))btn.onclick=()=>{shopFilter=btn.dataset.shopFilter;filterShop();};
   for(const btn of all('[data-map-toggle]'))btn.onclick=()=>{
     if(!world?.ready||world.deal)return;
     show('mapPanel',$('mapPanel').hidden);travelInfo();placeHud();
