@@ -57,6 +57,8 @@ let soloScript=module[1]
   .replace("import firebaseConfig from '/firebase-config.js';",`import {projectConfig} from './config.mjs';
     import {connectAuthEmulator, setPersistence, browserSessionPersistence} from 'firebase/auth';
     import {connectFirestoreEmulator} from 'firebase/firestore';
+    import {installUILayout} from './ui-layout.mjs';
+    installUILayout({mode:'solo'});
     const firebaseConfig = await projectConfig();`)
   .replace('const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);',`const db = getFirestore(app, firebaseConfig.firestoreDatabaseId || '(default)');
     if (__LOCAL__) {
@@ -73,7 +75,19 @@ solo=solo.replace(module[0],'<script type="module" src="/'+soloEntry+'"></script
   .replace('온라인 (5인) 접속','멀티 플레이')
   .replace('공유 월드 서버 상태 확인 중…','같은 링크에서 Google 계정으로 로그인하세요. 솔로와 별도로 저장됩니다.')
   .replace('<script src="/online-entry.js?v=1" defer></script>','')
-  .replace('<title>LINEAGE 1.63 — AUTHENTIC CLASSIC CLIENT</title>','<title>리니지 1.63 · 솔로 플레이</title>');
+  .replace('<title>LINEAGE 1.63 — AUTHENTIC CLASSIC CLIENT</title>','<title>리니지 1.63 · 솔로 플레이</title>')
+  .replace('<button class="l1-btn" data-win="win-gm" title="프리섭 GM 패널">GM</button>',
+    '<button class="l1-btn" data-ui-settings>설정</button><button class="l1-btn" data-win="win-gm" title="프리섭 GM 패널">GM</button>')
+  .replace('<button type="button" id="btn-install-pwa"', '<button type="button" class="l1-btn l1-btn-gold w-full py-1.5" data-ui-settings>개인 UI 세팅</button><button type="button" id="btn-install-pwa"')
+  .replace("joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;","const localScale = joyBase.offsetWidth > 0 && r.width > 0 ? joyBase.offsetWidth / r.width : 1;\n      joyKnob.style.transform = `translate(${dx * localScale}px, ${dy * localScale}px)`;")
+  .replace("joyBase.addEventListener('pointercancel', resetJoy);",`joyBase.addEventListener('pointercancel', resetJoy);
+    joyBase.addEventListener('lostpointercapture', resetJoy);
+    document.addEventListener('lineage-ui-edit', () => {
+      if (joyPointerId !== null) { const id = joyPointerId; resetJoy({pointerId:id}); if (joyBase.hasPointerCapture?.(id)) joyBase.releasePointerCapture(id); }
+      joyWx = 0; joyWy = 0;
+      for (const key of Object.keys(keys)) keys[key] = false;
+    });`);
+if(!solo.includes('data-ui-settings')||!solo.includes('const localScale = joyBase.offsetWidth')||!solo.includes("document.addEventListener('lineage-ui-edit'"))throw Error('Solo UI integration missing');
 if(local)solo=solo.replace("if ('serviceWorker' in navigator)","if (false)");
 if(/skilled-hub-|online-entry\.js|5인|[a-zA-Z0-9-]+\.run\.app|\/firebase-config.js/.test(solo))throw Error('Review solo legacy references');
 for(const f of paths)if(!(await lstat(join(pub,f))).isFile())throw Error('Asset must be a file: '+f);

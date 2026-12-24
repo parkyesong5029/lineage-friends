@@ -53,17 +53,17 @@
       <canvas id="world" tabindex="0" aria-label="온라인 월드. 바닥을 클릭하거나 방향키로 이동합니다."></canvas>
       <div class="top-left">
         <div class="location"><strong id="zone"></strong><span class="mode-badge">멀티 · 친구 월드</span><span id="coords"></span><span id="zoneBadge" class="zone-badge"></span></div>
-        <div class="world-tools"><span id="dot" aria-hidden="true"></span><span id="save" role="status"></span><button id="count" data-panel="party">접속 1명</button><button id="sound">소리 끔</button><button id="padToggle" aria-pressed="false">패드</button><button id="fullscreen" title="전체화면" aria-label="전체화면">⛶</button></div>
+        <div class="world-tools"><span id="dot" aria-hidden="true"></span><span id="save" role="status"></span><button id="count" data-panel="party">접속 1명</button><button id="padToggle" aria-pressed="false">📱 패드</button><button id="sound" aria-label="효과음">🔇</button><button id="fullscreen" title="전체화면" aria-label="전체화면">⛶</button></div>
         <div id="target" hidden></div>
       </div>
-      <div id="topRight"><button id="attack" title="공격 (Space)"><canvas data-icon="blade" width="20" height="20"></canvas>공격</button></div>
       <div id="joystick" role="group" aria-label="이동 조이스틱" title="밀어서 이동 · 놓으면 정지">
-        <span class="joy-mark up" aria-hidden="true">▲</span><span class="joy-mark right" aria-hidden="true">▶</span>
-        <span class="joy-mark down" aria-hidden="true">▼</span><span class="joy-mark left" aria-hidden="true">◀</span>
         <span id="joystickKnob" aria-hidden="true"></span>
       </div>
-      <div id="touchActions" aria-label="터치 조작"><button class="touch-small" data-action="pot">물약</button><button class="touch-small" data-action="cast">마법</button><button class="touch-attack" data-action="attack">⚔<br>공격</button></div>
-      <div id="zoom"><button id="zoomIn" aria-label="확대">＋</button><button id="zoomOut" aria-label="축소">−</button></div>
+      <div id="touchActions" aria-label="터치 조작">
+        <div class="touch-row"><button class="touch-small" data-action="pot" title="체력 물약"><span>🧪</span><span>물약</span></button><button id="interact" class="touch-small" title="가까운 NPC 대화"><span>✋</span><span>대화</span></button></div>
+        <div class="touch-row"><button class="touch-small" data-action="cast" title="단축 마법 F9"><span>⚡</span><span>스킬</span></button><button id="attack" class="touch-attack" title="공격 (Space)"><span>⚔</span><span>공격</span></button></div>
+      </div>
+      <section id="mapPanel" class="frame map-window" hidden><div class="titlebar"><b>미니맵</b><button type="button" data-map-toggle aria-label="미니맵 닫기">✕</button></div><canvas id="mini" width="144" height="144" aria-label="현재 지역 지도"></canvas><div id="mapTitle"></div><span id="boss"></span><button class="wide" data-panel="travel">지역 이동</button></section>
       <div id="toast" role="status" hidden></div>
       <section id="party" class="frame panel" hidden>
         <div class="titlebar"><b>같은 지역의 친구</b><button class="close" aria-label="닫기">×</button></div>
@@ -75,16 +75,19 @@
         </div>
       </section>
       <section id="inventory" class="frame panel" hidden>
-        <div class="titlebar"><b>장비와 가방</b><button class="close" aria-label="닫기">×</button></div>
-        <div class="inside bag-layout"><div class="bag-column"><b>착용 장비</b><div id="equipped"></div><button class="wide" data-panel="vault">창고</button></div><div class="bag-column"><b>가방 아이템</b><div id="enchant" hidden></div><div id="items"></div></div></div>
+        <div class="titlebar"><b>⚔ 인벤토리 &amp; 착용 장비 [Tab]</b><button class="close" aria-label="닫기">✕</button></div>
+        <div class="inside bag-layout">
+          <div class="bag-column"><div class="row bag-heading"><b>장비창</b><span id="gearSummary"></span></div><div id="equipped"></div><button class="wide" data-panel="vault">창고</button></div>
+          <div class="bag-column"><div id="bagFilters" aria-label="아이템 분류"><button type="button" data-filter="all" aria-pressed="true" class="gold">전체</button><button type="button" data-filter="equip" aria-pressed="false">장비</button><button type="button" data-filter="scroll" aria-pressed="false">주문서</button><button type="button" data-filter="book" aria-pressed="false">마법서</button><button type="button" data-filter="consumable" aria-pressed="false">소비</button></div><div id="enchant" hidden></div><div id="items"></div><p id="emptyBag" hidden>이 분류에 보유한 아이템이 없습니다.</p></div>
+        </div>
       </section>
       <section id="statsPanel" class="frame panel" hidden>
-        <div class="titlebar"><b>캐릭터 상태 · 변신</b><button class="close" aria-label="닫기">×</button></div>
-        <div class="inside"><div id="statusDetails" class="inset"></div><p id="morphStatus"></p><button class="wide" data-panel="inventory">가방에서 변신 주문서 사용</button><button class="wide" data-panel="account">캐릭터 메뉴</button></div>
+        <div class="titlebar"><b>⚜ 캐릭터 상태창 &amp; 1.63 변신 [C]</b><button class="close" aria-label="닫기">×</button></div>
+        <div class="inside"><div class="inset status-section"><b>능력치</b><div id="statusDetails"></div></div><div class="inset status-section"><b>1.63 변신 도감 (변신 주문서 소모)</b><p id="morphStatus"></p><button class="wide" data-panel="inventory">가방에서 변신 주문서 사용</button></div></div>
       </section>
       <section id="magicPanel" class="frame panel" hidden>
-        <div class="titlebar"><b>마법창 [F9]</b><button class="close" aria-label="닫기">×</button></div>
-        <div class="inside"><div class="row equipment"><canvas data-icon="magic" width="28" height="28"></canvas><div><b>공격 마법</b><p>MP 4 · 적에게 원거리 공격</p></div><button data-action="cast">시전</button></div><p>친구 월드에서 현재 지원하는 마법입니다.</p></div>
+        <div class="titlebar"><b>📖 마법서 (1.63 마법) [M]</b><button class="close" aria-label="닫기">×</button></div>
+        <div class="inside"><p>친구 월드에서 사용할 수 있는 마법</p><div class="inset spell-section"><b>공격 마법</b><div class="row equipment"><canvas data-icon="magic" width="28" height="28"></canvas><div class="spell-meta"><b>공격 마법 <span>MP 4</span></b><p>적에게 원거리 공격</p></div><button class="blue" data-action="cast">시전</button><span class="spell-assigned" aria-label="F9 단축 마법">F9</span></div></div></div>
       </section>
       <section id="vault" class="frame panel" hidden>
         <div class="titlebar"><b>개인 창고</b><button class="close" aria-label="닫기">×</button></div>
@@ -112,26 +115,29 @@
       <section id="travel" class="frame panel" hidden>
         <div class="titlebar"><b>지역 이동</b><button class="close" aria-label="닫기">×</button></div>
         <div class="inside">
-          <div class="radar"><canvas id="mini" width="160" height="160" aria-label="현재 지역 지도"></canvas>
-            <div><b id="mapTitle"></b><p>노랑은 내 위치<br>초록은 친구<br>주황은 몬스터</p><span id="boss"></span></div>
-          </div>
           <p id="passes"></p>
           <select id="destination" aria-label="이동할 지역"></select>
           <button class="gold wide" id="warp">이동 주문서 사용</button>
           <button class="wide" id="return">말하는 섬 마을로 무료 귀환</button>
         </div>
       </section>
+      <section id="charactersPanel" class="frame panel" hidden>
+        <div class="titlebar"><b>👤 캐릭터 선택</b><button class="close" aria-label="닫기">✕</button></div>
+        <div class="inside"><p>친구 월드는 계정별 한 캐릭터가 저장됩니다.</p><div class="inset status-section"><b id="characterCard"></b><p>현재 플레이 중</p><button class="wide" data-panel="vault">개인 창고</button></div><button class="wide" id="replace">캐릭터 삭제 후 새로 만들기</button></div>
+      </section>
       <section id="account" class="frame panel" hidden>
-        <div class="titlebar"><b>게임 메뉴</b><button class="close" aria-label="닫기">×</button></div>
+        <div class="titlebar"><b>☁ 클라우드 계정 · 설정</b><button class="close" aria-label="닫기">×</button></div>
         <div class="inside">
           <p id="playerInfo"></p>
           <p>멀티 캐릭터는 로그인한 Google 계정에 저장됩니다. 다른 기기에서 같은 계정으로 입장하면 현재 접속이 종료됩니다.</p>
+          <button class="wide gold" data-ui-settings>개인 UI 세팅</button>
+          <div class="row account-links"><button data-panel="market">상점</button><button data-panel="party">친구</button><button data-panel="charactersPanel">캐릭터</button></div>
+          <div class="row account-links"><span>화면 배율</span><button id="zoomIn" aria-label="확대">＋</button><button id="zoomOut" aria-label="축소">−</button></div>
           <button class="wide copy">초대 링크 복사</button>
           <button class="wide" id="privateElf">52레벨 다크엘프 그래픽 선택</button>
           <a class="button wide" id="solo" href="/solo">솔로 플레이 · 별도 저장</a>
           <button class="wide" id="logout">로그아웃</button>
-          <button class="text" id="replace">캐릭터 삭제 후 새로 만들기</button>
-          <details><summary>조작법</summary><p>바닥을 누르거나 방향키로 이동합니다. 모바일은 왼쪽 아래 조이스틱을 밀어서 이동하고 놓으면 정지합니다. 몬스터를 누르면 사거리까지 걸어가 한 번 공격합니다. 이동 중 다른 곳을 누르면 공격이 취소됩니다.</p><p>친구를 누르면 교환을 요청합니다. 친구 이름은 같은 지역에서만 보입니다. 장비 강화는 가방에서 주문서를 사용한 뒤 위쪽의 장비를 누르세요.</p><p>지역 채팅에서 /누구, /위치, /교환 이름, /귓말 이름 내용을 사용할 수 있습니다.</p><p>공격 Space · 물약 F5/1 · 마법 F9 · 이동 F11 · 귀환 F12 · 가방 Tab/I · 상태 C · 지도 M · 채팅 Enter</p></details>
+          <details><summary>조작법</summary><p>바닥을 누르거나 방향키로 이동합니다. 모바일은 왼쪽 아래 조이스틱을 밀어서 이동하고 놓으면 정지합니다. 몬스터를 누르면 사거리까지 걸어가 한 번 공격합니다. 이동 중 다른 곳을 누르면 공격이 취소됩니다.</p><p>친구를 누르면 교환을 요청합니다. 친구 이름은 같은 지역에서만 보입니다. 장비 강화는 가방에서 주문서를 사용한 뒤 위쪽의 장비를 누르세요.</p><p>지역 채팅에서 /누구, /위치, /교환 이름, /귓말 이름 내용을 사용할 수 있습니다.</p><p>공격 Space · 물약 F5/1 · 마법 F9 · 이동 F11 · 귀환 F12 · 가방 Tab/I · 상태 C · 마법 M · 채팅 Enter</p></details>
         </div>
       </section>
       <section id="trade" class="frame panel" hidden>
@@ -172,7 +178,7 @@
           <button type="button" class="shortcut" id="quickReturn" title="말하는 섬 귀환 메뉴"><span class="fk">F12</span><canvas data-icon="return" width="24" height="24"></canvas><span>귀환</span></button>
         </div>
         <div class="menu-grid" aria-label="게임 메뉴">
-          <button data-panel="statsPanel">상태</button><button class="gold" data-panel="inventory">가방</button><button data-panel="magicPanel">마법</button><button data-panel="travel">지도</button><button data-panel="account">캐릭</button><button data-panel="market">상점</button><button data-panel="party">친구</button><button id="chatToggle">채팅</button>
+          <button data-panel="statsPanel" title="상태/변신 [C]">상태</button><button class="gold" data-panel="inventory" title="인벤토리 [Tab/I]">가방</button><button data-panel="magicPanel" title="마법창 [M]">마법</button><button data-map-toggle title="미니맵 켜기/끄기">지도</button><button data-panel="charactersPanel">캐릭</button><button class="blue" data-panel="account">계정</button><button data-ui-settings>설정</button><button id="chatToggle" title="채팅창 열기">채팅</button>
         </div>
       </section>
     </footer>
