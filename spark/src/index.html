@@ -54,6 +54,7 @@
       <div class="top-left">
         <div class="location"><strong id="zone"></strong><span class="mode-badge">멀티 · 친구 월드</span><span id="coords"></span><span id="zoneBadge" class="zone-badge"></span></div>
         <div class="world-tools"><span id="dot" aria-hidden="true"></span><span id="save" role="status"></span><button id="count" data-panel="party">접속 1명</button><button id="padToggle" aria-pressed="false">📱 패드</button><button id="sound" aria-label="효과음">🔇</button><button id="fullscreen" title="전체화면" aria-label="전체화면">⛶</button></div>
+        <div id="buffBar" hidden aria-label="활성 버프"></div>
         <div id="target" hidden></div>
       </div>
       <div id="joystick" role="group" aria-label="이동 조이스틱" title="밀어서 이동 · 놓으면 정지">
@@ -191,11 +192,11 @@
       <section class="controls">
         <div class="quick-grid" aria-label="단축키">
           <button type="button" class="shortcut" id="pot" title="빨간 물약"><span class="fk">F5</span><canvas data-icon="potions" width="24" height="24"></canvas><span id="potCount">빨물</span></button>
-          <button type="button" class="shortcut" disabled title="친구 월드 미지원 단축 슬롯" aria-label="F6 빈 슬롯"><span class="fk">F6</span><span>—</span></button>
-          <button type="button" class="shortcut" disabled title="친구 월드 미지원 단축 슬롯" aria-label="F7 빈 슬롯"><span class="fk">F7</span><span>—</span></button>
-          <button type="button" class="shortcut" disabled title="친구 월드 미지원 단축 슬롯" aria-label="F8 빈 슬롯"><span class="fk">F8</span><span>—</span></button>
+          <button type="button" class="shortcut" id="potOrange" title="주홍 물약"><span class="fk">F6</span><canvas data-icon="orangePotions" width="24" height="24"></canvas><span id="orangeCount">주홍</span></button>
+          <button type="button" class="shortcut" id="potGreen" title="초록 물약 (헤이스트)"><span class="fk">F7</span><canvas data-icon="greenPotions" width="24" height="24"></canvas><span id="greenCount">초물</span></button>
+          <button type="button" class="shortcut" id="potBrave" title="용기의 물약"><span class="fk">F8</span><canvas data-icon="bravePotions" width="24" height="24"></canvas><span id="braveCount">용기</span></button>
           <button type="button" class="shortcut" id="cast" title="공격 마법"><span class="fk">F9</span><canvas data-icon="magic" width="24" height="24"></canvas><span>마법</span></button>
-          <button type="button" class="shortcut" disabled title="친구 월드 미지원 단축 슬롯" aria-label="F10 빈 슬롯"><span class="fk">F10</span><span>—</span></button>
+          <button type="button" class="shortcut" id="potMp" title="파란 물약 (마력 회복)"><span class="fk">F10</span><canvas data-icon="mpPotions" width="24" height="24"></canvas><span id="mpPotCount">파물</span></button>
           <button type="button" class="shortcut" id="quickTravel" data-panel="travel" title="이동 주문서"><span class="fk">F11</span><canvas data-icon="passes" width="24" height="24"></canvas><span id="passCount">이동</span></button>
           <button type="button" class="shortcut" id="quickReturn" title="말하는 섬 귀환 메뉴"><span class="fk">F12</span><canvas data-icon="return" width="24" height="24"></canvas><span>귀환</span></button>
         </div>

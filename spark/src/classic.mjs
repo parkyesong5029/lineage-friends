@@ -8,7 +8,8 @@ export function line(c,col,w,x,y,u,v){
   c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w;c.strokeStyle=col;c.stroke();
 }
 export const wep={knight:'knight_sword',elf:'elf_bow',wizard:'wizard_staff',prince:'prince_sword'};
-export const icons={coins:'adena',ore:'whetstone',potions:'pot_red',passes:'scr_tel',bladeScroll:'scr_dai',
+export const icons={coins:'adena',ore:'whetstone',potions:'pot_red',orangePotions:'pot_orange',clearPotions:'pot_clear',
+  mpPotions:'pot_blue',greenPotions:'pot_green',bravePotions:'pot_brave',passes:'scr_tel',bladeScroll:'scr_dai',
   armorScroll:'scr_zel',morphScroll:'scr_morph',blade:'wp_longsword',armor:'ar_arm_bronze',magic:'sp_ebolt',return:'scr_ret'};
 const round=Math.round;
 // Offset of the body in each crop, in atlas pixels. A long blade moves the

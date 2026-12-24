@@ -6,11 +6,56 @@ export const classes={
   wizard:{name:'마법사',color:'#9bbfff',weapon:'지팡이',tip:'마력으로 강력한 원거리 주문을 사용합니다.'},
   prince:{name:'군주',color:'#e7bf5a',weapon:'왕실검',tip:'왕실검과 망토를 갖춘 근접 전사입니다.'}
 };
-export const bag={coins:'아데나',potions:'빨간 물약',ore:'정령석',passes:'이동 주문서',bladeScroll:'무기 주문서',armorScroll:'갑옷 주문서',morphScroll:'변신 주문서'};
-export const prices={potions:30,passes:180,bladeScroll:6000,armorScroll:4200,morphScroll:1000};
+export const bag={
+  coins:'아데나',potions:'빨간 물약',orangePotions:'주홍 물약',clearPotions:'맑은 물약',
+  mpPotions:'파란 물약',greenPotions:'초록 물약',bravePotions:'용기의 물약',
+  ore:'정령석',passes:'이동 주문서',bladeScroll:'무기 주문서',armorScroll:'갑옷 주문서',morphScroll:'변신 주문서'
+};
+export const prices={
+  potions:30,orangePotions:110,clearPotions:290,mpPotions:140,greenPotions:240,bravePotions:550,
+  passes:180,bladeScroll:6000,armorScroll:4200,morphScroll:1000
+};
 export const equipment={bladeScroll:'blade',armorScroll:'armor'};
-export const seed={coins:GOLD,potions:5,ore:0,passes:3,bladeScroll:0,armorScroll:0,morphScroll:0,blade:0,armor:0,hp:120,mp:40,xp:0,lv:1,morph:0};
-export const limit={coins:1_000_000_000,potions:9999,ore:9999,passes:9999,bladeScroll:9999,armorScroll:9999,morphScroll:9999,blade:9,armor:9,hp:36000,mp:9000,xp:1_000_000_000,lv:4472,morph:9999999999999};
+export const BUFF_MS=180000, HASTE_ATTACK_MS=700, BRAVE_BONUS=4;
+export const LEGACY_OPTIONAL_WALLET=['orangePotions','clearPotions','mpPotions','greenPotions','bravePotions','hasteUntil','braveUntil'];
+export const LEGACY_OPTIONAL_BOX=['orangePotions','clearPotions','mpPotions','greenPotions','bravePotions'];
+export const seed={
+  coins:GOLD,potions:5,orangePotions:0,clearPotions:0,mpPotions:0,greenPotions:0,bravePotions:0,
+  ore:0,passes:3,bladeScroll:0,armorScroll:0,morphScroll:0,blade:0,armor:0,hp:120,mp:40,xp:0,lv:1,morph:0,
+  hasteUntil:0,braveUntil:0
+};
+export const limit={
+  coins:1_000_000_000,potions:9999,orangePotions:9999,clearPotions:9999,mpPotions:9999,greenPotions:9999,bravePotions:9999,
+  ore:9999,passes:9999,bladeScroll:9999,armorScroll:9999,morphScroll:9999,blade:9,armor:9,hp:36000,mp:9000,xp:1_000_000_000,lv:4472,
+  morph:9999999999999,hasteUntil:9999999999999,braveUntil:9999999999999
+};
+export const normalizeWallet=w=>{
+  if(!w)return w;
+  const out={...w};
+  for(const f of LEGACY_OPTIONAL_WALLET)if(!Number.isFinite(out[f]))out[f]=0;
+  return out;
+};
+export const normalizeBox=b=>{
+  if(!b)return b;
+  const out={...b};
+  for(const f of LEGACY_OPTIONAL_BOX)if(!Number.isFinite(out[f]))out[f]=0;
+  return out;
+};
+export const baseClassStats={
+  knight:{str:16,dex:12,con:14,wis:10,int:11,cha:12},
+  elf:{str:11,dex:16,con:12,wis:12,int:13,cha:9},
+  wizard:{str:8,dex:10,con:12,wis:16,int:17,cha:8},
+  prince:{str:13,dex:10,con:13,wis:11,int:10,cha:18}
+};
+export const classStats=(kind,lv)=>{
+  const b=baseClassStats[kind]||baseClassStats.knight;
+  const bonus=Math.max(0,lv-50);
+  return {...b,bonusPts:bonus};
+};
+export const calcAC=(kind,lv,armor)=>{
+  const dex=(baseClassStats[kind]||baseClassStats.knight).dex;
+  return Math.max(-80,10-Math.floor(dex/3)-Math.floor(lv/6)-armor*2);
+};
 export const level=xp=>Math.floor((1+Math.sqrt(1+.08*xp))/2);
 export const maxHp=lv=>120+8*(lv-1),maxMp=lv=>40+2*(lv-1);
 export const XP52=52*51*50;
@@ -79,12 +124,14 @@ export function activeHp(spec,row,now){
   return Math.min(spec.hp,row.hp+Math.max(0,combatTick(now)-(row.tick??row.at))*spec.regen/1000);
 }
 export const range=(kind,magic=false)=>magic?5:(kind==='elf'?5.2:1.9);
+export const attackCooldown=(w,now)=>(((w?.hasteUntil||0)>0&&(w.hasteUntil+BUFF_MS)>now)?HASTE_ATTACK_MS:ATTACK_MS);
 export function strike(p,spec,row,magic,now){
-  const w=p.wallet;
+  const w=normalizeWallet(p.wallet);
   const hp=activeHp(spec,row,now);
   if(!hp||!w.hp)throw Error('지금은 공격할 수 없습니다.');
   if(magic&&w.mp<4)throw Error('마력이 부족합니다. 마을에서 회복하세요.');
-  const damage=(magic?(p.kind==='wizard'?32:20):(p.kind==='knight'?17:14))+w.blade*3+Math.floor(w.lv/3);
+  const brave=w.braveUntil>0&&w.braveUntil+BUFF_MS>now?BRAVE_BONUS:0;
+  const damage=(magic?(p.kind==='wizard'?32:20):(p.kind==='knight'?17:14))+w.blade*3+Math.floor(w.lv/3)+brave;
   const remain=Math.max(0,hp-damage);
   const counter=remain?Math.max(0,spec.attack-w.armor*2):0;
   return {hp:remain,damage:Math.min(damage,hp),counter,loot:remain?0:spec.gold,xp:remain||(spec.passive&&w.lv>=5)?0:spec.xp};

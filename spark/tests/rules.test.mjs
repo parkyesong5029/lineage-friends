@@ -293,3 +293,53 @@ test('Only the intended recipient can read a whisper. Commands cannot leak to th
   await admin('characters/'+b.uid+'/wallet/hp',0);
   await assertFails(write(a.client,requestDeal(uuid(),a.uid,a.p,b.uid,b.p.session,stamp())));
 });
+
+test('Classic potions, buy10 bulk purchases, haste/brave buffs, tampering rejection, and legacy saves',async()=>{
+  const a=await create('ClassicUser');
+  const readMe=()=>readChar(a.client,a.uid);
+  // Bulk x10 purchase of orange potions (110 * 10 = 1100 A)
+  await wait();
+  await assertSucceeds(write(a.client,spend(a.uid,await readMe(),'buy10_orangePotions',stamp())));
+  let me=await readMe();
+  assert.equal(me.wallet.orangePotions,10);
+  assert.equal(me.wallet.coins,100000-1100);
+  // Tampered buy10 paying only x1 price must fail
+  await wait();
+  const badBuy=spend(a.uid,me,'buy10_orangePotions',stamp());
+  badBuy['characters/'+a.uid+'/wallet'].coins=me.wallet.coins-110;
+  await assertFails(write(a.client,badBuy));
+  // Buy green & brave potions
+  await wait();
+  await assertSucceeds(write(a.client,spend(a.uid,me,'buy_greenPotions',stamp())));
+  await wait();
+  await assertSucceeds(write(a.client,spend(a.uid,await readMe(),'buy_bravePotions',stamp())));
+  me=await readMe();
+  assert.equal(me.wallet.greenPotions,1);
+  assert.equal(me.wallet.bravePotions,1);
+  // Tampered haste without consuming green potion must fail
+  await wait();
+  const badHaste=spend(a.uid,me,'haste',stamp());
+  badHaste['characters/'+a.uid+'/wallet'].greenPotions=1;
+  await assertFails(write(a.client,badHaste));
+  // Legitimate haste & brave buffs persist server timestamps
+  await wait();
+  await assertSucceeds(write(a.client,spend(a.uid,me,'haste',stamp())));
+  me=await readMe();
+  assert.equal(me.wallet.greenPotions,0);
+  assert.ok(me.wallet.hasteUntil>0);
+  await wait();
+  await assertSucceeds(write(a.client,spend(a.uid,me,'brave',stamp())));
+  me=await readMe();
+  assert.equal(me.wallet.bravePotions,0);
+  assert.ok(me.wallet.braveUntil>0);
+  // Legacy save compatibility: strip new optional fields and verify buy/use still succeeds
+  for(const f of ['orangePotions','clearPotions','mpPotions','greenPotions','bravePotions','hasteUntil','braveUntil']){
+    await admin('characters/'+a.uid+'/wallet/'+f,null);
+    if(!f.endsWith('Until'))await admin('characters/'+a.uid+'/box/'+f,null);
+  }
+  await wait();
+  const legacy=await readMe();
+  await assertSucceeds(write(a.client,spend(a.uid,legacy,'buy_mpPotions',stamp())));
+  me=await readMe();
+  assert.equal(me.wallet.mpPotions,1);
+});

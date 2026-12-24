@@ -1,4 +1,4 @@
-import {ENTRY,HOME,avatar,bag,prices,equipment,hash,fullOffer,strike,direction,maxHp,maxMp,level,combatTick,limit} from './realm.mjs';
+import {ENTRY,HOME,avatar,bag,prices,equipment,hash,fullOffer,strike,direction,maxHp,maxMp,level,combatTick,limit,normalizeWallet,normalizeBox} from './realm.mjs';
 export function spawnPos(cid){
   const h=hash(cid);
   return {x:ENTRY.x+h%3-1,y:ENTRY.y+Math.floor(h/3)%3-1};
@@ -15,15 +15,24 @@ export function step(uid,p,next,ts){
   return {['characters/'+uid+'/pos']:pos,[path(uid,p)]:avatar({...p,pos},ts)};
 }
 export function spend(uid,p,op,ts,ref='-',spawn){
-  const w={...p.wallet,op,ref,at:ts,actor:p.session};
+  const w={...normalizeWallet(p.wallet),op,ref,at:ts,actor:p.session};
   const next={...p,wallet:w};
   const out={};
-  if(op.startsWith('buy_')){
+  if(op.startsWith('buy10_')){
+    const key=op.slice(6);
+    if(!Object.hasOwn(prices,key))throw Error('판매하지 않는 상품입니다.');
+    w.coins-=prices[key]*10;w[key]+=10;
+  }else if(op.startsWith('buy_')){
     const key=op.slice(4);
     if(!Object.hasOwn(prices,key))throw Error('판매하지 않는 상품입니다.');
     w.coins-=prices[key];w[key]++;
   }else if(op==='sell'){w.ore--;w.coins+=95;}
   else if(op==='potion'){w.hp=Math.min(w.hp+55,maxHp(w.lv));w.potions--;}
+  else if(op==='orange'){w.hp=Math.min(w.hp+135,maxHp(w.lv));w.orangePotions--;}
+  else if(op==='clear'){w.hp=Math.min(w.hp+295,maxHp(w.lv));w.clearPotions--;}
+  else if(op==='mpPotion'){w.mp=Math.min(w.mp+65,maxMp(w.lv));w.mpPotions--;}
+  else if(op==='haste'){w.hasteUntil=ts;w.greenPotions--;}
+  else if(op==='brave'){w.braveUntil=ts;w.bravePotions--;}
   else if(op==='restore'){w.hp=maxHp(w.lv);w.mp=maxMp(w.lv);}
   else if(op==='warp'){
     if(ref===p.pos.z)throw Error('현재 지역입니다.');
@@ -43,20 +52,22 @@ export function spend(uid,p,op,ts,ref='-',spawn){
 export function storeItem(uid,p,item,qty,withdraw,ts){
   if(!Object.hasOwn(bag,item)||!Number.isSafeInteger(qty)||qty<1)throw Error('수량을 확인하세요.');
   const amount=withdraw?-qty:qty;
-  const box={...p.box,[item]:p.box[item]+amount,at:ts};
-  const wallet={...p.wallet,[item]:p.wallet[item]-amount,at:ts,op:'store',ref:item,actor:p.session};
+  const curBox=normalizeBox(p.box),curWallet=normalizeWallet(p.wallet);
+  const box={...curBox,[item]:curBox[item]+amount,at:ts};
+  const wallet={...curWallet,[item]:curWallet[item]-amount,at:ts,op:'store',ref:item,actor:p.session};
   if(box[item]<0||wallet[item]<0)throw Error('보유 수량이 부족합니다.');
   if(box[item]>limit[item]||wallet[item]>limit[item])throw Error('보관 한도를 초과합니다.');
   return {['characters/'+uid+'/box']:box,['characters/'+uid+'/wallet']:wallet};
 }
 export function attack(uid,p,id,spec,row,magic,now,ts){
-  const hit=strike(p,spec,row,magic,now);
-  const after={...p.wallet,op:magic?'cast':'strike',ref:id,at:ts,actor:p.session};
+  const curWallet=normalizeWallet(p.wallet);
+  const hit=strike({...p,wallet:curWallet},spec,row,magic,now);
+  const after={...curWallet,op:magic?'cast':'strike',ref:id,at:ts,actor:p.session};
   after.coins+=hit.loot;after.xp+=hit.xp;if(hit.loot)after.ore++;
   if(magic)after.mp-=4;
   after.hp=Math.max(0,after.hp-hit.counter);
   after.lv=level(after.xp);
-  if(after.lv>p.wallet.lv){after.hp=maxHp(after.lv);after.mp=maxMp(after.lv);}
+  if(after.lv>curWallet.lv){after.hp=maxHp(after.lv);after.mp=maxMp(after.lv);}
   const pos={...p.pos,d:direction(spec.x-p.pos.x,spec.y-p.pos.y),t:ts};
   return {['characters/'+uid+'/pos']:pos,['characters/'+uid+'/wallet']:after,
     [path(uid,p)]:avatar({...p,pos,wallet:after},ts),

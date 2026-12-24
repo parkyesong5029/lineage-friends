@@ -508,6 +508,12 @@ button.blue{background:linear-gradient(#1d517d,#11314d);border-color:#5ca2d8;col
 #shopFilters button{font-size:11px;min-height:24px;padding:2px 6px}
 #shop,#shopSellBox{padding:5px;display:flex;flex-direction:column;gap:4px;max-height:290px;overflow:auto}
 .shop-buy{min-width:62px;font:700 11px monospace;padding:4px 7px;white-space:nowrap}
+.shop-buy10{min-width:40px;font:700 10.5px monospace;padding:4px 6px;white-space:nowrap;background:linear-gradient(#2c241b,#14100c);border-color:#6e593d;color:#f5deb3}
+#buffBar{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;pointer-events:none}
+.buff-pill{display:inline-flex;align-items:center;padding:2px 7px;font:700 10.5px/1.2 monospace;border-radius:2px;border:1px solid #0008;box-shadow:0 2px 6px #000a;color:#fff;white-space:nowrap}
+.buff-haste{background:#14532de6;border-color:#4ade8099;color:#bbf7d0}
+.buff-brave{background:#7c2d12e6;border-color:#fb923c99;color:#fed7aa}
+.buff-morph{background:#7f1d1de6;border-color:#f8717199;color:#fecaca}
 @media(max-width:539px){
  #statusDetails{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
