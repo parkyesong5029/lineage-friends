@@ -18,7 +18,8 @@ export function bindJoystick(base,knob,{start,change,stop}){
     const r=base.getBoundingClientRect(),radius=r.width*.32;
     const dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
     const scale=Math.min(1,radius/Math.max(1,Math.hypot(dx,dy)));
-    knob.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)';
+    const localScale=base.offsetWidth>0&&r.width>0?base.offsetWidth/r.width:1;
+    knob.style.transform='translate('+dx*scale*localScale+'px,'+dy*scale*localScale+'px)';
     const next=joystickDirection(dx,dy,radius);
     if(next!==heading){heading=next;change(next);}
   }

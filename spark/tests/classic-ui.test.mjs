@@ -25,4 +25,9 @@ test('touch and desktop use same game actions and landscape chat dock',()=>{
   assert.match(app,/if\(!world\?\.ready\|\|world\.deal\)return;/);
   assert.match(css,/#hud #chat\{position:static;display:flex/);
   assert.match(css,/#game:has\(#trade:not\(\[hidden\]\)\) #joystick\{visibility:hidden\}/);
+  assert.ok(!html.includes('id="topRight"'));
+  assert.equal(ids.filter(id=>id==='attack').length,1);
+  assert.ok(html.includes('data-ui-settings'));
+  assert.ok(html.includes('data-map-toggle'));
+  assert.ok(html.includes('data-filter="scroll"'));
 });

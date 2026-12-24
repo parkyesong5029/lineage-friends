@@ -8,10 +8,13 @@ const solo='https://firestore.googleapis.com/v1/projects/lineage-friends/databas
 const open=async(url)=>fetch(url,{signal:AbortSignal.timeout(15000),headers:{'Cache-Control':'no-cache'}});
 const index=await readFile(new URL('../dist/index.html',import.meta.url),'utf8');
 const app=index.match(/src="\/(friends-[a-f0-9]+\.js)"/)[1];
+const soloIndex=await readFile(new URL('../dist/solo.html',import.meta.url),'utf8');
+const soloApp=soloIndex.match(/src="\/(solo-[a-f0-9]+\.js)"/)[1];
+assert.ok(soloIndex.includes('data-ui-settings'));
 const style=index.match(/href="(\/style.css\?v=[a-f0-9]+)"/)[1];
 assert.ok(!index.includes('id="testUsers"'));
 assert.ok(index.includes('href="'+base+'/"'));
-const checks=[['/','index.html'],['/online','index.html'],['/solo','solo.html'],['/'+app,app],[style,'style.css'],
+const checks=[['/','index.html'],['/online','index.html'],['/solo','solo.html'],['/'+app,app],['/'+soloApp,soloApp],[style,'style.css'],
   ['/invite.png','invite.png'],['/manifest.json','manifest.json'],['/world-data.json','world-data.json'],['/sw.js','sw.js']];
 await Promise.all(checks.map(async ([url,file])=>{
   const r=await open(base+url);
