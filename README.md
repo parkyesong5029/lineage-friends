@@ -9,8 +9,14 @@
    > Codex Cloud의 lineage-friends 환경에서 parkyesong5029/lineage-friends 최신 main을 기준으로 모바일 가방 버튼을 키워 줘. 저장 데이터와 DB 규칙은 유지해. 테스트 후 PR 링크를 보내고 병합은 기다려 줘.
 
 2. GitHub에서 변경 파일과 Friends Hosting의 check 결과를 확인합니다. 실패했으면 같은 Dot 대화에서 수정 요청을 합니다.
-3. 소유자가 GitHub에서 Merge pull request 또는 Squash and merge를 누르면 main에서 재검사합니다. 통과 후 게임 파일 변경만 기존 주소에 게시합니다. 문서와 CI만 바꾸면 배포 연습과 운영 확인만 진행합니다. 직접 푸시와 여러 커밋의 Rebase merge는 배포하지 마세요.
+3. 승인된 배포자(`parkyesong5029`, `a01092091075-source`)가 GitHub에서 Merge pull request 또는 Squash and merge를 누르면 main에서 재검사합니다. 통과 후 게임 파일 변경만 기존 주소에 게시합니다. 문서와 CI만 바꾸면 배포 연습과 운영 확인만 진행합니다. 직접 푸시와 여러 커밋의 Rebase merge는 배포하지 마세요.
 4. Actions의 hosting 결과를 확인하고 게임을 새로고침합니다. 검증 단계만 실패했다면 이미 반영됐을 수 있으니 먼저 Hosting 기록을 확인합니다.
+
+## 공동 기여자 배포
+
+- 초대를 수락한 공동 기여자는 자기 GitHub 계정으로 AI 에이전트를 연결하고 변경 브랜치와 PR을 만들어야 합니다. 승인된 배포자가 검사 통과 후 main에 PR을 병합해야 Hosting 배포가 시작됩니다. 다른 계정의 병합이 허용되더라도 운영 배포 승인으로 인정되지 않습니다. GitHub Actions의 배포 승인자 확인은 계정의 고유 숫자 ID에 근거합니다.
+- Google Cloud의 기존 Workload Identity Provider와 Hosting 전용 서비스 계정은 그대로 사용합니다. Cloud 측 인증 조건이 추가 배포자를 제한할 수 있으며, 인증 실패 시 관리자만 해당 사용자 ID를 검토합니다. 다른 계정, 브랜치, 저장소를 허용하지 마세요. 데이터베이스 규칙, 카탈로그, IAM 관리자 권한과 장기 키는 공유하지 않습니다.
+- 공동 기여자 초대 및 배포 승인 권한은 별도입니다. 더 이상 허용할 필요가 없으면 GitHub Settings → Collaborators에서 권한을 제거하고 승인자 목록 및 Cloud 인증 조건을 함께 점검합니다.
 
 ## 복구
 
