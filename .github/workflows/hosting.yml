@@ -25,7 +25,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      - name: Require an owner-merged pull request for production
+      - name: Require a permitted deployer-merged pull request for production
         if: github.event_name == 'push'
         id: approval
         env:
@@ -34,11 +34,15 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY_ID" = 1508898493
-          test "$GITHUB_ACTOR_ID" = 284577036
+          # Only the owner and the expressly approved collaborator may deploy.
+          case "$GITHUB_ACTOR_ID" in
+            284577036|363417425) ;;
+            *) echo '::error::This account is not an approved Hosting deployer.'; exit 1 ;;
+          esac
           test "$GITHUB_SHA" = "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)"
           pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" | jq -r --arg sha "$GITHUB_SHA" '[.[] | select(.base.ref=="main" and .merged_at!=null and .merge_commit_sha==$sha)] | .[0].number // empty')
           test -n "$pr" || { echo '::error::Merge a pull request from GitHub to release.'; exit 1; }
-          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .merged_by.id)" = 284577036
+          test "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" --jq .merged_by.id)" = "$GITHUB_ACTOR_ID"
           test "$(git rev-parse HEAD^1)" = "$BEFORE"
           if git diff --quiet HEAD^1 HEAD -- public spark server scripts package.json package-lock.json firestore.rules; then
             echo 'publish=no' >> "$GITHUB_OUTPUT"
@@ -58,7 +62,7 @@ jobs:
 
   hosting:
     needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.actor_id == '284577036'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (github.actor_id == '284577036' || github.actor_id == '363417425')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
