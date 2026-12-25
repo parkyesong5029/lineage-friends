@@ -234,14 +234,14 @@ export class FriendsWorld{
     }
     this.input.start(x,y,intent);
   }
-  approach(id,magic=false){
+  approach(id,magic=false,repeat=false){
     if(!this.ready||this.deal)return;
     const mob=this.map.mobs[id],w=this.p.wallet;
     if(!mob||!activeHp(mob,this.mobs[id],this.time()))return this.report('공격할 대상을 선택하세요.');
     if(!w.hp)return this.report('마을에서 체력을 회복하세요.');
     if(magic&&w.mp<4)return this.report('마력이 부족합니다. 마을에서 회복하세요.');
     this.selected=id;
-    this.walk(mob.x,mob.y,{id,magic});
+    this.walk(mob.x,mob.y,{id,magic,repeat:!!repeat});
   }
   inRange(spec,magic){
     const {kind,pos}=this.p;

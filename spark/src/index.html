@@ -53,7 +53,7 @@
       <canvas id="world" tabindex="0" aria-label="온라인 월드. 바닥을 클릭하거나 방향키로 이동합니다."></canvas>
       <div class="top-left">
         <div class="location"><strong id="zone"></strong><span class="mode-badge">멀티 · 친구 월드</span><span id="coords"></span><span id="zoneBadge" class="zone-badge"></span></div>
-        <div class="world-tools"><span id="dot" aria-hidden="true"></span><span id="save" role="status"></span><button id="count" data-panel="party">접속 1명</button><button id="padToggle" aria-pressed="false">📱 패드</button><button id="sound" aria-label="효과음">🔇</button><button id="fullscreen" title="전체화면" aria-label="전체화면">⛶</button></div>
+        <div class="world-tools"><span id="dot" aria-hidden="true"></span><span id="save" role="status"></span><button id="count" data-panel="party">접속 1명</button><select id="autoPotionPct" aria-label="자동 물약 기준" title="체력이 설정 % 이하일 때 자동으로 회복 물약을 사용합니다."><option value="0">물약 OFF</option><option value="50">물약 50%</option><option value="70">물약 70%</option><option value="85">물약 85%</option></select><button id="padToggle" aria-pressed="false">📱 패드</button><button id="sound" aria-label="효과음">🔇</button><button id="fullscreen" title="전체화면" aria-label="전체화면">⛶</button></div>
         <div id="buffBar" hidden aria-label="활성 버프"></div>
         <div id="target" hidden></div>
       </div>
