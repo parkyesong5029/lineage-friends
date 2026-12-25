@@ -427,3 +427,44 @@ test('In-flight legacy deals (omitting new item keys) can be cancelled or comple
   assert.equal((await readChar(a.client,a.uid)).wallet.coins,99900);
   assert.equal((await readChar(b.client,b.uid)).wallet.coins,100100);
 });
+
+
+test('New client completes a legacy-shaped trade with a new potion without lost inventory',async()=>{
+  const a=await create('MixedTraderA'),b=await create('MixedTraderB');
+  await wait();
+  await assertSucceeds(write(b.client,spend(b.uid,await readChar(b.client,b.uid),'buy_orangePotions',stamp())));
+  const id=uuid(),k='deals/'+id;
+  const request=requestDeal(id,a.uid,await readChar(a.client,a.uid),b.uid,b.p.session,stamp());
+  request[k]=stripDeal(request[k]);
+  await assertSucceeds(write(a.client,request));
+  const submit=async(actor,action,amounts={})=>{await wait();return write(actor.client,changeDeal(id,await read(actor.client,k),actor.uid,action,stamp(),amounts,increment));};
+  await assertSucceeds(submit(b,'accept'));
+  await assertSucceeds(submit(b,'offer',{orangePotions:1}));
+  await assertSucceeds(submit(a,'confirm'));
+  await wait();
+  const final=changeDeal(id,await read(b.client,k),b.uid,'confirm',stamp(),{},increment);
+  const legacyFinal={...final};delete legacyFinal['characters/'+a.uid+'/wallet/orangePotions'];delete legacyFinal['characters/'+b.uid+'/wallet/orangePotions'];
+  await assertFails(write(b.client,legacyFinal));
+  await assertSucceeds(write(b.client,final));
+  assert.equal((await readChar(a.client,a.uid)).wallet.orangePotions,1);
+  assert.equal((await readChar(b.client,b.uid)).wallet.orangePotions,0);
+  assert.equal((await read(a.client,k)).phase,'done');
+});
+
+test('Hosting-only rollback retains new potion balances when legacy clients perform old operations',async()=>{
+  const a=await create('RollbackClient');
+  await wait();
+  await assertSucceeds(write(a.client,spend(a.uid,await readChar(a.client,a.uid),'buy10_orangePotions',stamp())));
+  const before=await readChar(a.client,a.uid);
+  // The prior released client copied the entire wallet and edited old fields only.
+  await wait();
+  const legacyWallet={...before.wallet,op:'buy_potions',ref:'-',at:stamp(),actor:before.session,coins:before.wallet.coins-30,potions:before.wallet.potions+1};
+  await assertSucceeds(write(a.client,{['characters/'+a.uid+'/wallet']:legacyWallet,[path(a.uid,before)]:avatar({...before,wallet:legacyWallet},stamp())}));
+  const after=await readChar(a.client,a.uid);
+  assert.equal(after.wallet.orangePotions,10);
+  assert.equal(after.wallet.potions,before.wallet.potions+1);
+  await wait();
+  const dropped={...after.wallet,op:'buy_potions',at:stamp(),coins:after.wallet.coins-30,potions:after.wallet.potions+1};delete dropped.orangePotions;
+  await assertFails(write(a.client,{['characters/'+a.uid+'/wallet']:dropped,[path(a.uid,after)]:avatar({...after,wallet:dropped},stamp())}));
+  assert.equal((await readChar(a.client,a.uid)).wallet.orangePotions,10);
+});

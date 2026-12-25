@@ -97,7 +97,8 @@ export function changeDeal(id,d,uid,action,ts,amounts={},increment){
       for(const side of ['a','b']){
         const base='characters/'+d[side]+'/wallet/';
         for(const k of Object.keys(bag)){
-          const diff=d[(side==='a'?'b':'a')+'_'+k]-d[side+'_'+k];
+          // Legacy deal records omit newly introduced item keys. Missing quantities are zero.
+          const diff=(d[(side==='a'?'b':'a')+'_'+k]??0)-(d[side+'_'+k]??0);
           if(diff)out[base+k]=increment(diff);
         }
         out[base+'op']='trade';out[base+'ref']=id;out[base+'at']=ts;out[base+'actor']=d['s'+mine];
