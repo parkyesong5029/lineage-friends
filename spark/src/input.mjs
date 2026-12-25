@@ -24,6 +24,13 @@ export class Input{
     this.strikeAt=due(attackCooldown(p.wallet,time),p.wallet.at);
     this.blocked=false;
   }
+  walletSubmitted(wallet){
+    // Every wallet update resets the server's strike timestamp. A haste
+    // purchase carries a serverTimestamp sentinel until the SDK echo.
+    const now=this.world.time();
+    const current=wallet.op==='haste'?{...wallet,hasteUntil:now}:wallet;
+    this.strikeAt=performance.now()+attackCooldown(current,now);
+  }
   start(x,y,intent=null){
     this.goal={x,y,intent,retries:0};
     this.world.emit('progress');
@@ -74,7 +81,11 @@ export class Input{
     // Keep the action queue bounded even if a socket stalls. Receipt of
     // any earlier write wakes the latest intent, not an obsolete waypoint.
     if(this.pending.size>=3)return;
-    const due=strike?Math.max(this.stepAt,this.strikeAt):this.stepAt;
+    // Haste can expire between strikes, so also honor the current wallet's
+    // authoritative timestamp under the current (possibly slower) cooldown.
+    const now=w.time(),at=w.p.wallet.at;
+    const serverDue=Number.isFinite(at)?performance.now()+Math.max(0,attackCooldown(w.p.wallet,now)+at-now):0;
+    const due=strike?Math.max(this.stepAt,this.strikeAt,serverDue):this.stepAt;
     const delay=due-performance.now();
     if(delay>0)return this.wake(delay);
     if(strike){
