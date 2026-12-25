@@ -122,6 +122,7 @@
               <button type="button" data-shop-filter="all" aria-pressed="true" class="gold">전체</button>
               <button type="button" data-shop-filter="consumable" aria-pressed="false">물약</button>
               <button type="button" data-shop-filter="scroll" aria-pressed="false">주문서</button>
+              <button type="button" data-shop-filter="equip" aria-pressed="false">장비</button>
               <button type="button" data-shop-filter="sell" aria-pressed="false">💰 판매</button>
             </div>
             <span id="shopGold" class="mono-gold">0 A</span>
@@ -131,6 +132,7 @@
           <div id="shop" class="inset"></div>
           <div id="shopSellBox" class="inset">
             <div class="row shop-row"><canvas data-icon="ore" width="28" height="28"></canvas><div class="item-meta"><b>정령석 판매</b><small>보유 수량: <span id="shopOreCount">0</span>개 · 개당 95 A</small></div><button class="gold" id="sell">판매</button></div>
+            <div id="shopSellList"></div>
           </div>
           <button class="wide" id="restore">체력·마력 회복 · 무료</button>
         </div>

@@ -112,6 +112,7 @@ const walletActions=[
   op('sell',[atTown],{ore:`${o('ore')} - 1`,coins:`${o('coins')} + 95`}),
   ...Object.entries(prices).map(([f,cost])=>op('buy_'+f,[atTown],{[f]:`${o(f)} + 1`,coins:`${o('coins')} - ${cost}`})),
   ...Object.entries(prices).map(([f,cost])=>op('buy10_'+f,[atTown],{[f]:`${o(f)} + 10`,coins:`${o('coins')} - ${cost*10}`})),
+  ...Object.entries(prices).map(([f,cost])=>op('sell_'+f,[atTown],{[f]:`${o(f)} - 1`,coins:`${o('coins')} + ${cost}`})),
   op('blade',[`${o('blade')} < 9`],{blade:`${o('blade')} + 1`,bladeScroll:`${o('bladeScroll')} - 1`}),
   op('armor',[`${o('armor')} < 9`],{armor:`${o('armor')} + 1`,armorScroll:`${o('armorScroll')} - 1`}),
   op('warp',[`${val('newData.parent()','pos/z')} === ${n('ref')}`,`${n('ref')} !== ${previousZone}`,

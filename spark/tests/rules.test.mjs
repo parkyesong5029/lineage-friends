@@ -468,3 +468,35 @@ test('Hosting-only rollback retains new potion balances when legacy clients perf
   await assertFails(write(a.client,{['characters/'+a.uid+'/wallet']:dropped,[path(a.uid,after)]:avatar({...after,wallet:dropped},stamp())}));
   assert.equal((await readChar(a.client,a.uid)).wallet.orangePotions,10);
 });
+
+test('Equal-price shop selling refunds exact purchase price and rejects tampered payouts',async()=>{
+  const a=await create('EqualSell');
+  const readMe=()=>readChar(a.client,a.uid);
+  // Buy orange potion (110 A) then sell back for exact 110 A
+  await wait();
+  await assertSucceeds(write(a.client,spend(a.uid,await readMe(),'buy_orangePotions',stamp())));
+  let me=await readMe();
+  assert.equal(me.wallet.coins,100000-110);
+  // Tampered refund (+111 instead of +110) must fail
+  await wait();
+  const badSell=spend(a.uid,me,'sell_orangePotions',stamp());
+  badSell['characters/'+a.uid+'/wallet'].coins=me.wallet.coins+111;
+  await assertFails(write(a.client,badSell));
+  // Valid equal-price sell restores exact starting gold
+  await wait();
+  await assertSucceeds(write(a.client,spend(a.uid,me,'sell_orangePotions',stamp())));
+  me=await readMe();
+  assert.equal(me.wallet.orangePotions,0);
+  assert.equal(me.wallet.coins,100000);
+  // Selling with zero stock must fail
+  await wait();
+  await assertFails(write(a.client,spend(a.uid,me,'sell_orangePotions',stamp())));
+  // Buy weapon scroll (6000 A) and sell back for exact 6000 A
+  await wait();
+  await assertSucceeds(write(a.client,spend(a.uid,me,'buy_bladeScroll',stamp())));
+  await wait();
+  await assertSucceeds(write(a.client,spend(a.uid,await readMe(),'sell_bladeScroll',stamp())));
+  me=await readMe();
+  assert.equal(me.wallet.bladeScroll,0);
+  assert.equal(me.wallet.coins,100000);
+});

@@ -351,22 +351,42 @@ function filterShop(){
   show('shop',!sellOnly);
   show('shopSellBox',shopFilter==='all'||sellOnly);
   for(const row of all('#shop [data-category]')){
-    row.hidden=shopFilter!=='all'&&row.dataset.category!==shopFilter;
+    const id=row.dataset.item;
+    const match=shopFilter==='all'
+      ||(shopFilter==='equip'&&(id==='bladeScroll'||id==='armorScroll'))
+      ||row.dataset.category===shopFilter;
+    row.hidden=!match;
   }
   for(const btn of all('#shopFilters [data-shop-filter]')){
     const on=btn.dataset.shopFilter===shopFilter;
     btn.classList.toggle('gold',on);btn.setAttribute('aria-pressed',String(on));
   }
 }
+function renderShopSell(wallet,nearby){
+  const list=$('shopSellList');
+  list.replaceChildren();
+  for(const [id,cost] of Object.entries(prices)){
+    const qty=wallet[id]||0;
+    if(!qty)continue;
+    const row=el('div',undefined,'row shop-row');
+    const meta=el('div',undefined,'item-meta');
+    meta.append(el('b',bag[id]+' 판매'),el('small','보유 '+fmt(qty)+'개 · 구매가 동일 '+fmt(cost)+' A'));
+    const btn=button('판매',()=>act(()=>world.use('sell_'+id),bag[id]+' 1개 판매 · +'+fmt(cost)+' A'),'gold');
+    btn.disabled=!nearby;
+    row.append(icon(id),meta,btn);
+    list.append(row);
+  }
+}
 function marketInfo(){
   if(!world?.p)return;
   const {pos,wallet}=world.p;
   const nearby=atEntry(world.map,pos.x,pos.y);
-  put('marketWhere',nearby?'잡화 구입과 무료 회복을 이용할 수 있습니다.':world.map.safe?'마을 입구나 잡화 상인 근처에서 이용하세요.':'마을에서 상점을 이용할 수 있습니다.');
+  put('marketWhere',nearby?'잡화 구입·동일가 판매와 무료 회복을 이용할 수 있습니다.':world.map.safe?'마을 입구나 잡화 상인 근처에서 이용하세요.':'마을에서 상점을 이용할 수 있습니다.');
   show('findShop',!nearby&&world.map.safe);
   for(const b of all('#shop button'))b.disabled=!nearby;
   $('sell').disabled=!nearby||!wallet.ore;
   $('restore').disabled=!nearby;
+  renderShopSell(wallet,nearby);
   filterShop();
 }
 function renderPeers(){
@@ -640,6 +660,7 @@ function initControls(){
   for(const [id,map] of Object.entries(maps))option($('destination'),map.name,id);
   for(const [id,cost] of Object.entries(prices)){
     const row=el('div',undefined,'row shop-row');
+    row.dataset.item=id;
     row.dataset.category=itemCat(id);
     const meta=el('div',undefined,'item-meta');
     meta.append(el('b',bag[id]),el('small',itemDesc[id]||''));
