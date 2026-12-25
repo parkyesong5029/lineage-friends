@@ -5,7 +5,7 @@ import {SIZE,ENTRY,HOME,hash,key,tileOpen,hasSight,prices,range,atEntry,atVault}
 // definitions as the supplied server, with integer cells centered on x+.5/y+.5.
 export async function content(){
   const world=await new OnlineWorld(new MemoryStore()).start(),maps={},rulesData={};
-  const costs={potions:'pot_red',passes:'scr_ret',bladeScroll:'scr_dai',armorScroll:'scr_zel',morphScroll:'scr_morph'};
+  const costs={potions:'pot_red',orangePotions:'pot_orange',clearPotions:'pot_clear',mpPotions:'pot_blue',greenPotions:'pot_green',bravePotions:'pot_brave',passes:'scr_ret',bladeScroll:'scr_dai',armorScroll:'scr_zel',morphScroll:'scr_morph'};
   for(const [key,id] of Object.entries(costs))if(prices[key]!==catalog.ITEMS[id].price)throw Error('Recheck price for '+id);
   for(const [id,def] of Object.entries(catalog.MAPS)){
     const region=regionFor(id);

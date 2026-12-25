@@ -1,5 +1,5 @@
 import {writeFileSync} from 'node:fs';
-import {classes,bag,prices,seed,limit,ENTRY,HOME,XP52,TRADE_TTL,ATTACK_MS} from '../src/realm.mjs';
+import {classes,bag,prices,seed,limit,ENTRY,HOME,XP52,TRADE_TTL,ATTACK_MS,BUFF_MS,HASTE_ATTACK_MS,BRAVE_BONUS,LEGACY_OPTIONAL_WALLET,LEGACY_OPTIONAL_BOX} from '../src/realm.mjs';
 
 // Rules are generated as declarative expressions so every consumable has an
 // explicit before/after balance check, including fields not changed by an action.
@@ -10,8 +10,10 @@ const uid='auth.uid';
 const k=(at,path)=>`${at}.child('${path}')`;
 const child=(at,path)=>`${at}.child(${path})`;
 const val=(at,path)=>`${k(at,path)}.val()`;
+const val0=(at,path,opt)=>(opt.includes(path)?`(${k(at,path)}.exists() ? ${val(at,path)} : 0)`:val(at,path));
 const field=at=>p=>val(at,p);
-const n=field('newData'),o=field('data');
+const n=field('newData'),o=p=>val0('data',p,LEGACY_OPTIONAL_WALLET);
+const n0=p=>val0('newData',p,LEGACY_OPTIONAL_WALLET);
 const batch=depth=>'newData'+'.parent()'.repeat(depth);
 const record=(root,collection,id)=>child(k(root,collection),id);
 const char=(id,root='root')=>record(root,'characters',id);
@@ -23,12 +25,14 @@ const oneOf=(v,list)=>any(list.map(s=>`${v} === '${s}'`));
 const idCheck=v=>`${v}.matches(/^[a-z0-9-]{16,40}$/)`;
 const inRange=(v,l,h)=>`${v} >= ${l} && ${v} <= ${h}`;
 const integer=(at,v,l,h)=>all(`${k(at,v)}.isNumber()`,`${val(at,v)} % 1 === 0`,inRange(val(at,v),l,h));
+const optInteger=(at,v,l,h,opt)=>(opt.includes(v)?any(`!${k(at,v)}.exists()`,integer(at,v,l,h)):integer(at,v,l,h));
 const same=(fields)=>fields.map(f=>`${n(f)} === ${o(f)}`);
+const sameOpt=(fields,opt)=>fields.map(f=>`${val0('newData',f,opt)} === ${val0('data',f,opt)}`);
 const entry=(at)=>all(['x','y'].map(axis=>inRange(`(${val(at,axis)} - ${val(spec(val(at,'z')),'spawn/'+axis)})`,-2,2)));
 const worldCell=(z,x,y)=>`${child(k(spec(z),'open'),`${x} + '_' + ${y}`)}.exists()`;
 const fresh=at=>all(
-  Object.keys(bag).map(f=>`${val(at,'box/'+f)} === 0`),`${val(at,'box/at')} === now`,
-  Object.entries(seed).map(([f,v])=>`${val(at,'wallet/'+f)} === ${v}`),
+  Object.keys(bag).map(f=>`${val0(at,'box/'+f,LEGACY_OPTIONAL_BOX.map(x=>'box/'+x))} === 0`),`${val(at,'box/at')} === now`,
+  Object.entries(seed).map(([f,v])=>`${val0(at,'wallet/'+f,LEGACY_OPTIONAL_WALLET.map(x=>'wallet/'+x))} === ${v}`),
   `${val(at,'wallet/at')} === now`,`${val(at,'wallet/op')} === 'create'`,`${val(at,'wallet/ref')} === '-'`,
   `${val(at,'wallet/actor')} === ${val(at,'session')}`,
   `${val(at,'pos/z')} === '${HOME}'`,entry(k(at,'pos')),`${val(at,'pos/t')} === now`,`${val(at,'born')} === now`
@@ -71,8 +75,9 @@ profile.pos={
   ...only(['x','y','z','d','t'])
 };
 const boxFields=Object.keys(bag);
+const reqBoxFields=boxFields.filter(f=>!LEGACY_OPTIONAL_BOX.includes(f));
 profile.box={
-  '.validate':all(has([...boxFields,'at']),boxFields.map(f=>integer('newData',f,0,limit[f])),
+  '.validate':all(has([...reqBoxFields,'at']),boxFields.map(f=>optInteger('newData',f,0,limit[f],LEGACY_OPTIONAL_BOX)),
     `${n('at')} === now`,any(isFresh,all(
       `now > ${o('at')}`,`${val('newData.parent()','wallet/op')} === 'store'`,
       `${val('newData.parent()','wallet/at')} === now`,`${val('data.parent()','wallet/at')} < now`))),
@@ -80,7 +85,8 @@ profile.box={
 };
 const session=val('data.parent()','session');
 const wfields=[...Object.keys(seed),'op','ref','at','actor'];
-const delta=(changes={})=>Object.keys(seed).map(f=>`${n(f)} === ${changes[f]??o(f)}`);
+const reqWalletFields=wfields.filter(f=>!LEGACY_OPTIONAL_WALLET.includes(f));
+const delta=(changes={})=>Object.keys(seed).map(f=>`${n0(f)} === ${changes[f]??o(f)}`);
 const previousZone=val('data.parent()','pos/z');
 const atTown=`${child(k(spec(previousZone),'shop'),val('data.parent()','pos/x')+" + '_' + "+val('data.parent()','pos/y'))}.exists()`;
 const op=(name,guards,changes)=>all(`${n('op')} === '${name}'`,guards,delta(changes));
@@ -89,16 +95,23 @@ const floor0=v=>`((${v}) < 0 ? 0 : (${v}))`;
 const atVault=atTown.replace('shop','vault');
 const hpLimit=lv=>`(112 + 8 * ${lv})`,mpLimit=lv=>`(38 + 2 * ${lv})`;
 const currentHP=hpLimit(o('lv'));
-const boxNow=field(k('newData.parent()','box')),boxBefore=field(k('data.parent()','box'));
+const boxNow=p=>val0(k('newData.parent()','box'),p,LEGACY_OPTIONAL_BOX);
+const boxBefore=p=>val0(k('data.parent()','box'),p,LEGACY_OPTIONAL_BOX);
 const storeChanges=Object.fromEntries(boxFields.map(f=>[f,`(${o(f)} + ${boxBefore(f)} - ${boxNow(f)})`]));
 const walletActions=[
   op('store',[atVault,`!${link('$u')}.exists()`,`${boxNow('at')} === now`,`${boxBefore('at')} < now`,
-    oneOf(n('ref'),boxFields),...boxFields.map(f=>`(${n('ref')} === '${f}' ? ${n(f)} !== ${o(f)} : ${n(f)} === ${o(f)})`)],storeChanges),
+    oneOf(n('ref'),boxFields),...boxFields.map(f=>`(${n('ref')} === '${f}' ? ${n0(f)} !== ${o(f)} : ${n0(f)} === ${o(f)})`)],storeChanges),
   op('potion',[`${o('hp')} < ${currentHP}`,`${o('hp')} > 0`],{hp:capped(`${o('hp')} + 55`,currentHP),potions:`${o('potions')} - 1`}),
+  op('orange',[`${o('hp')} < ${currentHP}`,`${o('hp')} > 0`],{hp:capped(`${o('hp')} + 135`,currentHP),orangePotions:`${o('orangePotions')} - 1`}),
+  op('clear',[`${o('hp')} < ${currentHP}`,`${o('hp')} > 0`],{hp:capped(`${o('hp')} + 295`,currentHP),clearPotions:`${o('clearPotions')} - 1`}),
+  op('mpPotion',[`${o('mp')} < ${mpLimit(o('lv'))}`,`${o('hp')} > 0`],{mp:capped(`${o('mp')} + 65`,mpLimit(o('lv'))),mpPotions:`${o('mpPotions')} - 1`}),
+  op('haste',[`${o('hp')} > 0`],{hasteUntil:'now',greenPotions:`${o('greenPotions')} - 1`}),
+  op('brave',[`${o('hp')} > 0`],{braveUntil:'now',bravePotions:`${o('bravePotions')} - 1`}),
   op('morph',[`${o('xp')} >= ${XP52}`],{morph:'now',morphScroll:`${o('morphScroll')} - 1`}),
   op('restore',[atTown],{hp:currentHP,mp:mpLimit(o('lv'))}),
   op('sell',[atTown],{ore:`${o('ore')} - 1`,coins:`${o('coins')} + 95`}),
   ...Object.entries(prices).map(([f,cost])=>op('buy_'+f,[atTown],{[f]:`${o(f)} + 1`,coins:`${o('coins')} - ${cost}`})),
+  ...Object.entries(prices).map(([f,cost])=>op('buy10_'+f,[atTown],{[f]:`${o(f)} + 10`,coins:`${o('coins')} - ${cost*10}`})),
   op('blade',[`${o('blade')} < 9`],{blade:`${o('blade')} + 1`,bladeScroll:`${o('bladeScroll')} - 1`}),
   op('armor',[`${o('armor')} < 9`],{armor:`${o('armor')} + 1`,armorScroll:`${o('armorScroll')} - 1`}),
   op('warp',[`${val('newData.parent()','pos/z')} === ${n('ref')}`,`${n('ref')} !== ${previousZone}`,
@@ -113,8 +126,10 @@ const prevMob=mob('root',previousZone,n('ref'));
 const table=record(spec(previousZone),'mobs',n('ref'));
 const up=`${n('lv')} > ${o('lv')}`;
 const kill=`${val(nextMob,'hp')} === 0`;
+const hasted=`(${o('hasteUntil')} > 0 && ${o('hasteUntil')} + ${BUFF_MS} > now)`;
 walletActions.push(all(oneOf(n('op'),['strike','cast']),
-  `${o('hp')} > 0`,`(${n('op')} !== 'cast' || ${o('mp')} >= 4)`,`now >= ${o('at')} + ${ATTACK_MS-120}`,
+  `${o('hp')} > 0`,`(${n('op')} !== 'cast' || ${o('mp')} >= 4)`,
+  `now >= ${o('at')} + (${hasted} ? ${HASTE_ATTACK_MS-120} : ${ATTACK_MS-120})`,
   `${val(nextMob,'at')} === now`,`${val(nextMob,'by')} === $u`,
   `(!${prevMob}.exists() || ${val(prevMob,'at')} < now)`,
   `${table}.exists()`,
@@ -128,9 +143,11 @@ walletActions.push(all(oneOf(n('op'),['strike','cast']),
 ));
 const dealAt=(root,id)=>record(root,'deals',id);
 const priorDeal=dealAt('root',n('ref')), doneDeal=dealAt(batch(3),n('ref'));
+const party=['a','b'],tradeFields=Object.keys(bag);
+const optDealAmounts=party.flatMap(side=>LEGACY_OPTIONAL_BOX.map(f=>side+'_'+f));
 const tradeChanges={};
 for(const f of Object.keys(bag)){
-  const a=val(priorDeal,'a_'+f),b=val(priorDeal,'b_'+f);
+  const a=val0(priorDeal,'a_'+f,optDealAmounts), b=val0(priorDeal,'b_'+f,optDealAmounts);
   tradeChanges[f]=`(${o(f)} + ($u === ${val(priorDeal,'a')} ? ${b} - ${a} : ${a} - ${b}))`;
 }
 const tradeWallet=op('trade',[
@@ -141,9 +158,10 @@ const tradeWallet=op('trade',[
 ],tradeChanges);
 profile.wallet={
   '.write':all(google,'newData.exists()',`${n('op')} === 'trade'`),
-  '.validate':all(has(wfields),
+  '.validate':all(has(reqWalletFields),
     `${n('xp')} >= ${n('lv')} * (${n('lv')} - 1) * 50`,`${n('xp')} < ${n('lv')} * (${n('lv')} + 1) * 50`,`${n('lv')} >= 1`,
-    `${n('hp')} <= ${hpLimit(n('lv'))}`,`${n('mp')} <= ${mpLimit(n('lv'))}`,Object.entries(limit).map(([f,max])=>integer('newData',f,0,max)),
+    `${n('hp')} <= ${hpLimit(n('lv'))}`,`${n('mp')} <= ${mpLimit(n('lv'))}`,
+    Object.entries(limit).map(([f,max])=>optInteger('newData',f,0,max,LEGACY_OPTIONAL_WALLET)),
     `newData.child('ref').isString()`,`${n('ref')}.matches(/^[A-Za-z0-9_-]{1,48}$/)`,`${n('at')} === now`,
     any(isFresh,all(`now > ${o('at')}`,any(tradeWallet,
       all(`$u === ${uid}`,`${n('actor')} === ${session}`,`!${link('$u')}.exists()`,any(walletActions)))))),
@@ -153,7 +171,8 @@ const combatant=char(uid), w=field(k(char(uid,batch(4)),'wallet'));
 const stats=record(spec('$z'),'mobs','$mob');
 const pos=field(k(combatant,'pos'));
 const reach=`${child(k(stats,'reach'),`${pos('x')} + '_' + ${pos('y')}`)}.val()`;
-const damage=`((${w('op')} === 'cast' ? (${val(combatant,'kind')} === 'wizard' ? 32 : 20) : (${val(combatant,'kind')} === 'knight' ? 17 : 14)) + ${val(combatant,'wallet/blade')} * 3 + (${val(combatant,'wallet/lv')} - ${val(combatant,'wallet/lv')} % 3) / 3)`;
+const braveBonus=`((${k(combatant,'wallet/braveUntil')}.exists() && ${val(combatant,'wallet/braveUntil')} > 0 && ${val(combatant,'wallet/braveUntil')} + ${BUFF_MS} > now) ? ${BRAVE_BONUS} : 0)`;
+const damage=`((${w('op')} === 'cast' ? (${val(combatant,'kind')} === 'wizard' ? 32 : 20) : (${val(combatant,'kind')} === 'knight' ? 17 : 14)) + ${val(combatant,'wallet/blade')} * 3 + (${val(combatant,'wallet/lv')} - ${val(combatant,'wallet/lv')} % 3) / 3 + ${braveBonus})`;
 const healed=capped(`${o('hp')} + (${n('tick')} - ${o('tick')}) / 1000 * ${val(stats,'regen')}`,val(stats,'hp'));
 const mobHealth=`((!data.exists() || ${o('hp')} === 0) ? ${val(stats,'hp')} : (${val(stats,'regen')} > 0 ? ${healed} : ${o('hp')}))`;
 const monster={
@@ -193,10 +212,12 @@ const whisper={
   '.write':all(owns,any('!newData.exists()',all(inMap,'$to !== $u',present('$u'),present('$to'),
     `${val(char('$to'),'pos/z')} === $z`)))
 };
-const party=['a','b'],tradeFields=Object.keys(bag);
 const amounts=party.flatMap(side=>tradeFields.map(f=>side+'_'+f));
+const reqAmounts=amounts.filter(f=>!optDealAmounts.includes(f));
 const fixed=['a','b','sa','sb','z'];
 const dealFields=[...fixed,...amounts,'phase','rev','at'];
+const reqDealFields=[...fixed,...reqAmounts,'phase','rev','at'];
+const dealN0=f=>val0('newData',f,optDealAmounts);
 const actor=side=>`auth.uid === ${n(side)}`;
 const phase=p=>`${n('phase')} === '${p}'`;
 const was=p=>`${o('phase')} === '${p}'`;
@@ -206,23 +227,23 @@ const normal=all(party.map(side=>`${val(char(n(side)),'pos/z')} === ${n('z')}`),
   party.map(side=>`${val(char(n(side)),'session')} === ${n('s'+side)}`),
   party.map(side=>`${live(n('z'),n(side),n('s'+side))}.exists()`),
   ['x','y'].map(axis=>inRange(`(${val(char(n('a')),'pos/'+axis)} - ${val(char(n('b')),'pos/'+axis)})`,-2,2)));
-const sufficient=party.flatMap(side=>tradeFields.map(f=>`${n(side+'_'+f)} <= ${val(char(n(side)),'wallet/'+f)}`));
+const sufficient=party.flatMap(side=>tradeFields.map(f=>`${dealN0(side+'_'+f)} <= ${val0(char(n(side)),'wallet/'+f,LEGACY_OPTIONAL_WALLET.map(x=>'wallet/'+x))}`));
 const validLink=side=>`${link(n(side),batch(2))}.val() === $id`;
 const startDeal=all('!data.exists()',actor('a'),phase('request'),`${n('rev')} === 0`,normal,
-  party.map(side=>`!${link(n(side))}.exists()`),party.map(validLink),amounts.map(f=>`${n(f)} === 0`));
+  party.map(side=>`!${link(n(side))}.exists()`),party.map(validLink),amounts.map(f=>`${dealN0(f)} === 0`));
 const endLinks=party.map(side=>`!${link(n(side),batch(2))}.exists()`);
-const closeDeal=all(phase('void'),same(amounts),endLinks);
+const closeDeal=all(phase('void'),sameOpt(amounts,optDealAmounts),endLinks);
 const accepted=oneOf(o('phase'),['offer','lockA','lockB']);
 const finishDeal=all(phase('done'),any(all(was('lockA'),actor('b')),all(was('lockB'),actor('a'))),
-  same(amounts),sufficient,endLinks,party.map(side=>{
+  sameOpt(amounts,optDealAmounts),sufficient,endLinks,party.map(side=>{
     const after=field(k(char(n(side),batch(2)),'wallet'));
     return all(`${after('op')} === 'trade'`,`${after('ref')} === $id`,`${after('at')} === now`,
       `${val(char(n(side)),'wallet/at')} < now`);
   }));
 const negotiate=all(party.map(validLink),any(
-  all(was('request'),actor('b'),phase('offer'),same(amounts)),
-  all(accepted,phase('offer'),sufficient,any(party.map(side=>all(actor(side),same(amounts.filter(f=>!f.startsWith(side+'_'))))))),
-  all(was('offer'),same(amounts),sufficient,any(amounts.map(f=>`${n(f)} > 0`)),
+  all(was('request'),actor('b'),phase('offer'),sameOpt(amounts,optDealAmounts)),
+  all(accepted,phase('offer'),sufficient,any(party.map(side=>all(actor(side),sameOpt(amounts.filter(f=>!f.startsWith(side+'_')),optDealAmounts))))),
+  all(was('offer'),sameOpt(amounts,optDealAmounts),sufficient,any(amounts.map(f=>`${dealN0(f)} > 0`)),
     any(all(phase('lockA'),actor('a')),all(phase('lockB'),actor('b'))))
 ));
 const existingDeal=all('data.exists()',member(),same(fixed),`${n('rev')} === ${o('rev')} + 1`,
@@ -231,9 +252,9 @@ const existingDeal=all('data.exists()',member(),same(fixed),`${n('rev')} === ${o
 const deals={
   '.read':all(google,member()),
   '.write':all(google,idCheck('$id'),any('newData.exists()',all(member(),oneOf(o('phase'),['done','void'])))),
-  '.validate':all(has(dealFields),`${n('at')} === now`,`${n('a')} !== ${n('b')}`,
+  '.validate':all(has(reqDealFields),`${n('at')} === now`,`${n('a')} !== ${n('b')}`,
     party.map(side=>`${n(side)}.matches(/^[0-9A-Za-z_-]{1,128}$/)`),
-    amounts.map(f=>integer('newData',f,0,1000000)),any(startDeal,existingDeal)),
+    amounts.map(f=>optInteger('newData',f,0,1000000,optDealAmounts)),any(startDeal,existingDeal)),
   ...only(dealFields)
 };
 const proposedDeal=dealAt(batch(2),'newData.val()');

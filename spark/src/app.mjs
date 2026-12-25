@@ -7,7 +7,7 @@ import {
 import {getDatabase,connectDatabaseEmulator} from 'firebase/database';
 import {projectConfig} from './config.mjs';
 import {FriendsWorld} from './world.mjs';
-import {HOME,classes,prices,equipment,bag,level,activeHp,respawn,closeEnough,atEntry,travelMs,ATTACK_MS,tileOpen,atVault,maxHp,maxMp,range} from './realm.mjs';
+import {HOME,classes,prices,equipment,bag,level,activeHp,respawn,closeEnough,atEntry,travelMs,ATTACK_MS,tileOpen,atVault,maxHp,maxMp,range,BUFF_MS,classStats,calcAC,attackCooldown,BRAVE_BONUS} from './realm.mjs';
 import {Classic,GameSound} from './classic.mjs';
 import {Board} from './board.mjs';
 import {bindJoystick} from './joystick.mjs';
@@ -30,16 +30,29 @@ try{
   if(Object.hasOwn(classes,choice))kind=choice;
 }catch{}
 let activePanel='',moveVector=null,holdTimer=null,joystick=null,uiLayout=null,bagFilter='all',shopFilter='all';
+const potionOps={
+  potions:['potion','빨간 물약을 사용했습니다.'],
+  orangePotions:['orange','주홍 물약을 사용했습니다.'],
+  clearPotions:['clear','맑은 물약을 사용했습니다.'],
+  mpPotions:['mpPotion','파란 물약을 사용했습니다.'],
+  greenPotions:['haste','3분간 공격 속도가 증가합니다. (헤이스트)'],
+  bravePotions:['brave','3분간 공격력이 +'+BRAVE_BONUS+' 증가합니다. (용기)']
+};
 const itemDesc={
   coins:'화폐 · 상점 거래 및 교환에 사용',
-  potions:'HP 회복 · F5 단축키 사용 가능',
+  potions:'HP 55 회복 · F5 단축키',
+  orangePotions:'HP 135 회복 · F6 단축키',
+  clearPotions:'HP 295 회복',
+  mpPotions:'MP 65 회복 · F10 단축키',
+  greenPotions:'3분간 헤이스트(공속) · F7 단축키',
+  bravePotions:'3분간 용기(공격 +4) · F8 단축키',
   ore:'전리품 · 마을 상점에 95 A 판매',
-  passes:'지역 이동 · F11 단축키 사용 가능',
+  passes:'지역 이동 · F11 단축키',
   bladeScroll:'무기 +1 강화 (최대 +9)',
   armorScroll:'갑옷 +1 강화 (최대 +9)',
   morphScroll:'5분간 외형 변신'
 };
-const itemCat=id=>id==='potions'?'consumable':(id==='passes'||id.endsWith('Scroll'))?'scroll':'etc';
+const itemCat=id=>(id in potionOps)?'consumable':(id==='passes'||id.endsWith('Scroll'))?'scroll':'etc';
 const forUser=err=>{
   const code=err?.code;
   if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request')return 'Google 계정 선택 창을 닫았습니다.';
@@ -115,25 +128,34 @@ function classesView(){
 }
 function renderPlayer(){
   if(!world?.p)return;
-  const {name,kind:k,pos,wallet:w}=world.p,lv=level(w.xp);
-  put('charName',name);put('rank','LV '+lv);put('className',classes[k].name);put('armorLevel','갑옷 +'+w.armor);put('hp','HP '+w.hp+' / '+maxHp(lv));put('mp','MP '+w.mp+' / '+maxMp(lv));
+  const {name,kind:k,pos,wallet:w}=world.p,lv=level(w.xp),ac=calcAC(k,lv,w.armor);
+  put('charName',name);put('rank','LV '+lv);put('className',classes[k].name);put('armorLevel','AC '+ac);put('hp','HP '+w.hp+' / '+maxHp(lv));put('mp','MP '+w.mp+' / '+maxMp(lv));
   $('hpBar').style.width=w.hp/maxHp(lv)*100+'%';$('mpBar').style.width=w.mp/maxMp(lv)*100+'%';
   put('coins',fmt(w.coins)+' 아데나');
   const start=lv*(lv-1)*50,end=lv*(lv+1)*50,percent=Math.max(0,Math.min(100,(w.xp-start)/(end-start)*100));
   $('xpBar').style.width=percent+'%';
   put('xp',percent.toFixed(1)+'%');
   $('xp').title='EXP '+fmt(w.xp)+' · 다음 레벨까지 '+fmt(Math.max(0,end-w.xp));
-  const morphed=w.morph>0&&world.time()<w.morph+300000;
+  const now=world.time();
+  const morphed=w.morph>0&&now<w.morph+300000;
+  const hasteSec=w.hasteUntil>0&&now<w.hasteUntil+BUFF_MS?Math.ceil((w.hasteUntil+BUFF_MS-now)/1000):0;
+  const braveSec=w.braveUntil>0&&now<w.braveUntil+BUFF_MS?Math.ceil((w.braveUntil+BUFF_MS-now)/1000):0;
+  const morphSec=morphed?Math.ceil((w.morph+300000-now)/1000):0;
   put('morphBadge',morphed?'변신 중':'미변신');
-  put('morphStatus',morphed?'변신 중 · '+Math.ceil((w.morph+300000-world.time())/1000)+'초':'미변신');
-  put('statusLevel','LV '+lv+' · '+classes[k].name);
-  renderStatusPanel(name,k,lv,w,percent,morphed);
+  put('morphStatus',morphed?'변신 중 · '+morphSec+'초':'미변신');
+  put('statusLevel','LV '+lv+' · '+classes[k].name+' · AC '+ac);
+  renderBuffs(k,hasteSec,braveSec,morphSec);
+  renderStatusPanel(name,k,lv,w,percent,morphed,ac,hasteSec,braveSec);
   const location=world.displayPos;
   put('coords',location.x+', '+location.y);
   put('zone',world.map.name);
   put('zoneBadge',world.map.safe?'안전 지역':'일반 지역');
   $('zoneBadge').classList.toggle('safe',world.map.safe);
   put('potCount','빨물 '+w.potions);
+  put('orangeCount','주홍 '+w.orangePotions);
+  put('greenCount','초물 '+w.greenPotions);
+  put('braveCount','용기 '+w.bravePotions);
+  put('mpPotCount','파물 '+w.mpPotions);
   put('passCount','이동 '+w.passes);
   put('playerInfo',name+' · '+classes[k].name+' Lv.'+lv+' · '+fmt(w.coins)+' 아데나 · 경험치 '+fmt(w.xp));
   put('characterCard',name+' · '+classes[k].name+' · LV '+lv);
@@ -150,31 +172,45 @@ function renderPlayer(){
     if(atEntry(world.map,pos.x,pos.y))panels('market');else panels('travel');
   }
 }
-function renderStatusPanel(name,k,lv,w,percent,morphed){
+function renderBuffs(k,hasteSec,braveSec,morphSec){
+  const bar=$('buffBar');
+  const pills=[];
+  if(hasteSec>0)pills.push(['헤이 '+hasteSec+'s','buff-haste']);
+  if(braveSec>0)pills.push(['용기 '+braveSec+'s','buff-brave']);
+  if(morphSec>0)pills.push([(k==='elf'?'다크엘프':'데스나이트')+' '+morphSec+'s','buff-morph']);
+  bar.replaceChildren(...pills.map(([txt,cls])=>el('span',txt,'buff-pill '+cls)));
+  show('buffBar',pills.length>0);
+}
+function renderStatusPanel(name,k,lv,w,percent,morphed,ac,hasteSec,braveSec){
   const grid=$('statusDetails');
   grid.replaceChildren();
+  const st=classStats(k,lv);
   const baseStats=[
-    ['HP',w.hp+' / '+maxHp(lv)],
-    ['MP',w.mp+' / '+maxMp(lv)],
-    ['EXP',percent.toFixed(1)+'%'],
-    ['무기','+'+w.blade+' '+classes[k].weapon],
-    ['갑옷','+'+w.armor+' 갑옷'],
-    ['아데나',fmt(w.coins)+' A']
+    ['STR',String(st.str)],
+    ['DEX',String(st.dex)],
+    ['CON',String(st.con)],
+    ['WIS',String(st.wis)],
+    ['INT',String(st.int)],
+    ['CHA',String(st.cha)]
   ];
   for(const [lbl,val] of baseStats){
     const cell=el('div',undefined,'stat-cell');
     cell.append(el('span',lbl,'stat-label'),el('b',val,'stat-val'));
     grid.append(cell);
   }
-  const melee=(k==='knight'?17:14)+w.blade*3+Math.floor(lv/3);
-  const magic=(k==='wizard'?32:20)+w.blade*3+Math.floor(lv/3);
+  const brave=braveSec>0?BRAVE_BONUS:0;
+  const melee=(k==='knight'?17:14)+w.blade*3+Math.floor(lv/3)+brave;
+  const magic=(k==='wizard'?32:20)+w.blade*3+Math.floor(lv/3)+brave;
+  const cd=(attackCooldown(w,world.time())/1000).toFixed(2)+'s';
   const derived=$('statusDerived');
   derived.replaceChildren();
   for(const [lbl,val] of [
-    ['근접/활 피해',String(melee)],
+    ['AC / 방어',ac+' (감소 '+w.armor*2+')'],
+    ['근접/활 피해',melee+(brave?' (+'+brave+')':'')],
     ['마법 피해',String(magic)],
-    ['피해 감소',String(w.armor*2)],
-    ['공격 사거리',range(k,false).toFixed(1)+'칸']
+    ['공격 주기',cd+(hasteSec?' (헤이)':'')],
+    ['HP / MP',w.hp+'/'+maxHp(lv)+' · '+w.mp+'/'+maxMp(lv)],
+    ['사거리 / EXP',range(k,false).toFixed(1)+'칸 · '+percent.toFixed(1)+'%']
   ]){
     const cell=el('div',undefined,'derived-cell');
     cell.append(el('span',lbl),el('b',val));
@@ -270,7 +306,11 @@ function renderBag(){
           $('equipped').querySelector('button')?.focus({preventScroll:true});
           return;
         }
-        act(()=>world.use(id==='potions'?'potion':'morph'),id==='potions'?'물약을 사용했습니다.':'5분간 변신합니다.');
+        if(id in potionOps){
+          const [op,msg]=potionOps[id];
+          return act(()=>world.use(op),msg);
+        }
+        act(()=>world.use('morph'),'5분간 변신합니다.');
       },'gold'));
     }
     $('items').append(row);
@@ -552,7 +592,7 @@ function shortcuts(e){
     return;
   }
   if(e.code==='Enter'&&e.target.tagName==='BUTTON')return;
-  const fn={Space:()=>hit(false),F5:()=>$('pot').click(),F9:()=>hit(true),Digit1:()=>$('pot').click(),Digit5:()=>hit(true),
+  const fn={Space:()=>hit(false),F5:()=>$('pot').click(),F6:()=>$('potOrange').click(),F7:()=>$('potGreen').click(),F8:()=>$('potBrave').click(),F9:()=>hit(true),F10:()=>$('potMp').click(),Digit1:()=>$('pot').click(),Digit5:()=>hit(true),
     F11:()=>panels('travel',true),Digit7:()=>panels('travel',true),F12:()=>$('quickReturn').click(),Digit8:()=>$('quickReturn').click(),
     KeyI:()=>panels('inventory',true),Tab:document.activeElement===$('world')?()=>panels('inventory',true):null,
     KeyC:()=>panels('statsPanel',true),KeyM:()=>panels('magicPanel',true),Enter:()=>{$('chat').classList.add('expanded');$('chatText').focus();}}[e.code];
@@ -587,7 +627,9 @@ function initControls(){
     meta.append(el('b',bag[id]),el('small',itemDesc[id]||''));
     row.append(icon(id),meta,button(fmt(cost)+'A',()=>{
       act(()=>world.use('buy_'+id),bag[id]+' 1개 구입');
-    },'gold shop-buy'));
+    },'gold shop-buy'),button('x10',()=>{
+      act(()=>world.use('buy10_'+id),bag[id]+' 10개 구입');
+    },'shop-buy10'));
     $('shop').append(row);
   }
   filterShop();
@@ -683,7 +725,11 @@ function initControls(){
   $('world').oncontextmenu=e=>e.preventDefault();
   $('attack').onclick=()=>{if(!world?.deal)hit(false);};
   $('cast').onclick=()=>{if(!world?.deal)hit(true);};
-  $('pot').onclick=()=>{if(!world?.deal)act(()=>world.use('potion'),'물약을 사용했습니다.');};
+  $('pot').onclick=()=>{if(!world?.deal)act(()=>world.use('potion'),'빨간 물약을 사용했습니다.');};
+  $('potOrange').onclick=()=>{if(!world?.deal)act(()=>world.use('orange'),'주홍 물약을 사용했습니다.');};
+  $('potGreen').onclick=()=>{if(!world?.deal)act(()=>world.use('haste'),'3분간 공격 속도가 증가합니다. (헤이스트)');};
+  $('potBrave').onclick=()=>{if(!world?.deal)act(()=>world.use('brave'),'3분간 공격력이 +'+BRAVE_BONUS+' 증가합니다. (용기)');};
+  $('potMp').onclick=()=>{if(!world?.deal)act(()=>world.use('mpPotion'),'파란 물약을 사용했습니다.');};
   $('sell').onclick=()=>act(()=>world.use('sell'),'정령석을 판매했습니다.');
   $('restore').onclick=()=>act(()=>world.use('restore'),'체력과 마력을 회복했습니다.');
   $('warp').onclick=()=>warp($('destination').value);

@@ -44,7 +44,7 @@ test('browser: actual solo and multi layout markup supports drag, scale, save, c
   let devtools='',startup='';
   child.stderr.on('data',b=>{startup+=(b.toString());devtools=startup.match(/DevTools listening on (ws:\/\/[^\s]+)/)?.[1]||'';});
   t.after(async()=>{child.kill();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await rm(dir,{recursive:true,force:true}).catch(()=>{});});
-  const ws=await poll(()=>devtools);
+  const ws=await poll(()=>devtools,25000);
   const endpoint=new URL(ws);
   const targets=await (await fetch('http://'+endpoint.host+'/json/list')).json();
   const c=await connect(targets.find(x=>x.type==='page').webSocketDebuggerUrl);t.after(()=>c.socket.close());

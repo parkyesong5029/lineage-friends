@@ -2,10 +2,11 @@ import {get,ref,update,remove,onValue,onChildAdded,onChildChanged,onDisconnect,i
   serverTimestamp as stamp,query,orderByChild,limitToLast} from 'firebase/database';
 import {Input} from './input.mjs';
 import {HOME,ATTACK_MS,STEP_MS,TRADE_TTL,avatar,closeEnough,initialUpdates,newCharacter,
-  atEntry,hasSight,range,activeHp,XP52,prices,atVault,maxHp,respawn} from './realm.mjs';
+  atEntry,hasSight,range,activeHp,XP52,prices,atVault,maxHp,maxMp,respawn,normalizeWallet,normalizeBox,attackCooldown} from './realm.mjs';
 import {takeSeat,spend,step,path,attack,requestDeal,changeDeal,storeItem} from './actions.mjs';
 const uuid=()=>crypto.randomUUID();
 const deny=msg=>{throw Error(msg);};
+const normalizePlayer=p=>p?{...p,wallet:normalizeWallet(p.wallet),box:normalizeBox(p.box)}:p;
 export class FriendsWorld{
   constructor(db,uid,maps,emit=()=>{}){
     this.db=db;this.uid=uid;this.maps=maps;this.session=uuid();this.emit=emit;
@@ -34,7 +35,7 @@ export class FriendsWorld{
   }
   report(message){this.emit('notice',message);}
   async load(){
-    this.p=(await get(this.node('characters/'+this.uid))).val();
+    this.p=normalizePlayer((await get(this.node('characters/'+this.uid))).val());
     return this.p;
   }
   async create(name,kind,replacing=null){
@@ -86,7 +87,7 @@ export class FriendsWorld{
     this.open=true;this.recovering=false;this.input.sync(p);
     this.p={...p,session:this.session};
     this.clean.push(onValue(this.node('characters/'+this.uid),s=>{
-      const p=s.val();
+      const p=normalizePlayer(s.val());
       if(!p||p.session!==this.session){this.displaced();return;}
       const settled=this.p?.wallet.ref!==p.wallet.ref&&p.wallet.op==='trade';
       this.p=p;
@@ -265,13 +266,20 @@ export class FriendsWorld{
         if(destination!==HOME&&p.wallet.passes<1)deny('이동 주문서가 부족합니다. 말하는 섬 마을로는 무료 귀환할 수 있습니다.');
         await this.guardDisconnect({...p,pos:{...p.pos,z:destination}});
       }
-      if(op==='restore'||op==='sell'||op.startsWith('buy_')){
+      if(op==='restore'||op==='sell'||op.startsWith('buy_')||op.startsWith('buy10_')){
         if(!atEntry(this.map,p.pos.x,p.pos.y))deny('마을 입구나 상점 근처에서 이용할 수 있습니다.');
       }
-      if(op==='potion'&&p.wallet.hp>=maxHp(p.wallet.lv))deny('이미 체력이 가득 찼습니다.');
-      if(op==='potion'&&!p.wallet.hp)deny('마을에서 체력을 회복하세요.');
-      if(op==='potion'&&!p.wallet.potions)deny('가방에 물약이 없습니다.');
+      if((op==='potion'||op==='orange'||op==='clear')&&p.wallet.hp>=maxHp(p.wallet.lv))deny('이미 체력이 가득 찼습니다.');
+      if((op==='potion'||op==='orange'||op==='clear'||op==='mpPotion'||op==='haste'||op==='brave')&&!p.wallet.hp)deny('마을에서 체력을 회복하세요.');
+      if(op==='potion'&&!p.wallet.potions)deny('가방에 빨간 물약이 없습니다.');
+      if(op==='orange'&&!p.wallet.orangePotions)deny('가방에 주홍 물약이 없습니다.');
+      if(op==='clear'&&!p.wallet.clearPotions)deny('가방에 맑은 물약이 없습니다.');
+      if(op==='mpPotion'&&p.wallet.mp>=maxMp(p.wallet.lv))deny('이미 마력이 가득 찼습니다.');
+      if(op==='mpPotion'&&!p.wallet.mpPotions)deny('가방에 파란 물약이 없습니다.');
+      if(op==='haste'&&!p.wallet.greenPotions)deny('가방에 초록 물약이 없습니다.');
+      if(op==='brave'&&!p.wallet.bravePotions)deny('가방에 용기의 물약이 없습니다.');
       if(op==='sell'&&!p.wallet.ore)deny('판매할 정령석이 없습니다.');
+      if(op.startsWith('buy10_')&&p.wallet.coins<prices[op.slice(6)]*10)deny('아데나가 부족합니다.');
       if(op.startsWith('buy_')&&p.wallet.coins<prices[op.slice(4)])deny('아데나가 부족합니다.');
       if(op==='morph'&&p.wallet.xp<XP52)deny('52레벨부터 변신할 수 있습니다.');
       if((op==='blade'||op==='armor')&&p.wallet[op]>=9)deny('최대 강화 단계입니다.');

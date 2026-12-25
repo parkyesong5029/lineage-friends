@@ -1,0 +1,8 @@
+# Classic systems release and rollback
+
+This release adds optional wallet, warehouse and trade amount fields. It does not require a bulk data migration. Deploy only the reviewed RTDB rules and then the matching Hosting package; do not change catalog, Firestore, IAM or player records.
+
+- Before applying rules, export the current *rules text* (not player data) and verify the target project/instance. Verify the compiled rules checksum matches the reviewed commit. The earlier strict rules rejected unknown fields, and therefore are **not a safe rollback** once new fields have been written.
+- Rules-first compatibility accepts a legacy client payload with omitted zero-valued fields, but disallows silently deleting a nonzero item. An already-open old client can't interpret new potion offers; refresh both clients before exchanging new items. The rules reject incomplete wallet deltas atomically.
+- If Hosting causes a problem, retain the expanded rules and inventory fields. Prefer a forward hotfix or a Hosting-only rollback retaining the compatibility logic (the old UI does not show new inventory). Old browser tabs with an active bravery buff can need a refresh before combat or wait until the buff expires. Do not restore the old strict rules or erase newly acquired items. If the rules themselves need repair, use a compatible rules hotfix preserving the expanded schema, with emulator validation of existing and new balances, active deals, and denied tampering.
+- A rollback is not a migration or player reset. Verify anonymous access restrictions, then confirm ordinary purchase, warehouse and old-item trades, and new inventory still survives a refresh. Preserve the production checksum gate.
