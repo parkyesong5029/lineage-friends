@@ -452,7 +452,7 @@ test('New client completes a legacy-shaped trade with a new potion without lost 
 });
 
 test('Hosting-only rollback retains new potion balances when legacy clients perform old operations',async()=>{
-  const a=await create('RollbackClient');
+  const a=await create('Rollback01');
   await wait();
   await assertSucceeds(write(a.client,spend(a.uid,await readChar(a.client,a.uid),'buy10_orangePotions',stamp())));
   const before=await readChar(a.client,a.uid);
