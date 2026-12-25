@@ -26,7 +26,7 @@ export class FriendsWorld{
   async send(updates){
     const wallet=updates['characters/'+this.uid+'/wallet'];
     if(wallet){
-      this.input.strikeAt=performance.now()+ATTACK_MS;
+      this.input.walletSubmitted(wallet);
       if(wallet.op==='warp')this.input.stepAt=performance.now()+STEP_MS;
     }
     this.inFlight=(this.inFlight||0)+1;this.emit('saving',true);

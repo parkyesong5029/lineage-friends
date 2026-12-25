@@ -545,6 +545,9 @@ function gameLoop(t){
   if(t+.5<(gameLoop.due||0))return;
   gameLoop.due=Math.max(t-interval/2,gameLoop.due||t)+interval;
   board.draw(world.time(),performance.now());
+  if(autoPotionPct&&world.p&&t-(gameLoop.autoPot||0)>=250){
+    gameLoop.autoPot=t;maybeAutoPotion(world.p.wallet,level(world.p.wallet.xp));
+  }
   if((activePanel==='travel'||!$('mapPanel').hidden)&&t-(gameLoop.radar||0)>1000){travelInfo();gameLoop.radar=t;}
 }
 function warp(zone){
@@ -577,7 +580,7 @@ function tap(x,y){
     else panels('travel');
   }
   else{
-    world.selected=null;updateFocus();
+    world.stop();world.selected=null;updateFocus();
     if(!tileOpen(world.map,p.x,p.y))return toast('이동할 수 없는 지형입니다.');
     world.walk(p.x,p.y);
   }
