@@ -83,9 +83,12 @@ export class Input{
     if(this.pending.size>=3)return;
     // Haste can expire between strikes, so also honor the current wallet's
     // authoritative timestamp under the current (possibly slower) cooldown.
-    const now=w.time(),at=w.p.wallet.at;
-    const serverDue=Number.isFinite(at)?performance.now()+Math.max(0,attackCooldown(w.p.wallet,now)+at-now):0;
-    const due=strike?Math.max(this.stepAt,this.strikeAt,serverDue):this.stepAt;
+    let due=this.stepAt;
+    if(strike){
+      const now=w.time(),at=w.p.wallet.at;
+      const serverDue=Number.isFinite(at)?performance.now()+Math.max(0,attackCooldown(w.p.wallet,now)+at-now):0;
+      due=Math.max(due,this.strikeAt,serverDue);
+    }
     const delay=due-performance.now();
     if(delay>0)return this.wake(delay);
     if(strike){
