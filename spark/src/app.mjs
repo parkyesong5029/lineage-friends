@@ -29,7 +29,12 @@ try{
   const choice=sessionStorage.getItem('friends-creation-class');
   if(Object.hasOwn(classes,choice))kind=choice;
 }catch{}
-let activePanel='',moveVector=null,holdTimer=null,joystick=null,uiLayout=null,bagFilter='all',shopFilter='all';
+let activePanel='',moveVector=null,holdTimer=null,joystick=null,uiLayout=null,bagFilter='all',shopFilter='all',lastAutoPotAt=0;
+let autoPotionPct=0;
+try{
+  const saved=Number(localStorage.getItem('friends-auto-potion-pct'));
+  if([0,50,70,85].includes(saved))autoPotionPct=saved;
+}catch{}
 const potionOps={
   potions:['potion','빨간 물약을 사용했습니다.'],
   orangePotions:['orange','주홍 물약을 사용했습니다.'],
@@ -170,7 +175,20 @@ function renderPlayer(){
   if(activePanel==='market')marketInfo();
   if(w.hp===0&&!world.deal){
     if(atEntry(world.map,pos.x,pos.y))panels('market');else panels('travel');
+  }else{
+    maybeAutoPotion(w,lv);
   }
+}
+function maybeAutoPotion(w,lv){
+  if(!autoPotionPct||!world?.ready||world.deal||pending||w.hp<=0)return;
+  const pct=w.hp/maxHp(lv)*100;
+  if(pct>autoPotionPct)return;
+  const t=performance.now();
+  if(t-lastAutoPotAt<1100)return;
+  const choice=w.potions>0?'potion':w.orangePotions>0?'orange':w.clearPotions>0?'clear':null;
+  if(!choice)return;
+  lastAutoPotAt=t;
+  act(()=>world.use(choice));
 }
 function renderBuffs(k,hasteSec,braveSec,morphSec){
   const bar=$('buffBar');
@@ -544,7 +562,7 @@ function hit(magic){
     if(!w.selected){toast('이 지역에는 공격할 대상이 없습니다.');return;}
   }
   updateFocus();
-  w.approach(w.selected,magic);
+  w.approach(w.selected,magic,!magic);
 }
 function tap(x,y){
   if(!world?.ready||world.deal)return;
@@ -688,6 +706,13 @@ function initControls(){
     $('padToggle').setAttribute('aria-pressed',String(on));placeHud();uiLayout?.refresh();
   };
   $('padToggle').onclick=()=>{padOverride=!$('game').classList.contains('pad-on');updatePad();};
+  $('autoPotionPct').value=String(autoPotionPct);
+  $('autoPotionPct').onchange=()=>{
+    autoPotionPct=Number($('autoPotionPct').value)||0;
+    try{localStorage.setItem('friends-auto-potion-pct',String(autoPotionPct));}catch{}
+    toast(autoPotionPct?'자동 물약 기준: HP '+autoPotionPct+'% 이하':'자동 물약을 껐습니다.');
+    if(world?.p)maybeAutoPotion(world.p.wallet,level(world.p.wallet.xp));
+  };
   coarse.addEventListener('change',updatePad);updatePad();
   $('fullscreen').onclick=async()=>{
     try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else toast('이 브라우저에서는 전체화면을 지원하지 않습니다.');}

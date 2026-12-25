@@ -1,4 +1,4 @@
-import {STEP_MS,ATTACK_MS,travelMs,activeHp,nextStep,atEntry,atVault} from './realm.mjs';
+import {STEP_MS,travelMs,activeHp,nextStep,atEntry,atVault,attackCooldown} from './realm.mjs';
 
 // RTDB applies each multi-path update locally before the server replies.
 // Let the SDK maintain that single predicted state. The controller below
@@ -21,7 +21,7 @@ export class Input{
     const time=this.world.time(),now=performance.now();
     const due=(ms,at)=>now+Math.max(0,Math.min(ms,ms+at-time));
     this.stepAt=due(STEP_MS,p.pos.t);
-    this.strikeAt=due(ATTACK_MS,p.wallet.at);
+    this.strikeAt=due(attackCooldown(p.wallet,time),p.wallet.at);
     this.blocked=false;
   }
   start(x,y,intent=null){
@@ -78,9 +78,11 @@ export class Input{
     const delay=due-performance.now();
     if(delay>0)return this.wake(delay);
     if(strike){
-      // A single tap is a single strike. Do not replay a rejected strike.
-      this.goal=null;this.preview=null;
+      // Single tap strikes once unless intent.repeat is requested by combat UI.
+      if(!intent.repeat)this.goal=null;
+      this.preview=null;
       this.submit(goal,()=>w.strike(intent.id,intent.magic),true,STEP_MS);
+      if(intent.repeat&&this.goal===goal)this.wake(this.strikeAt-performance.now());
       return;
     }
     const tile=nextStep(w.map,pos,goal.x,goal.y);
@@ -98,10 +100,11 @@ export class Input{
     const current=()=>w.ready&&w.generation===gen&&w.connectionId===conn;
     const start=performance.now();
     this.stepAt=start+duration;
-    if(strike)this.strikeAt=start+ATTACK_MS;
+    if(strike)this.strikeAt=start+attackCooldown(w.p?.wallet,w.time());
     const request=send().catch(err=>{
       if(!current())return;
       if(strike){
+        if(goal===this.goal)this.stop();
         w.report(/[가-힣]/.test(err?.message)?err.message:'대상이나 전투 상태가 바뀌어 타격이 적용되지 않았습니다.');
         return;
       }

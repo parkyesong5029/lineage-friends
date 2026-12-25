@@ -514,6 +514,7 @@ button.blue{background:linear-gradient(#1d517d,#11314d);border-color:#5ca2d8;col
 .buff-haste{background:#14532de6;border-color:#4ade8099;color:#bbf7d0}
 .buff-brave{background:#7c2d12e6;border-color:#fb923c99;color:#fed7aa}
 .buff-morph{background:#7f1d1de6;border-color:#f8717199;color:#fecaca}
+#autoPotionPct{min-height:23px;font-size:11px;padding:1px 4px;background:#1a1510;color:#f8e4a8;border:1px solid #6e593d;border-radius:2px;pointer-events:auto;width:auto}
 @media(max-width:539px){
  #statusDetails{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
