@@ -507,6 +507,7 @@ button.blue{background:linear-gradient(#1d517d,#11314d);border-color:#5ca2d8;col
 #shopFilters{display:flex;flex-wrap:wrap;gap:3px}
 #shopFilters button{font-size:11px;min-height:24px;padding:2px 6px}
 #shop,#shopSellBox{padding:5px;display:flex;flex-direction:column;gap:4px;max-height:290px;overflow:auto}
+#shopSellList{display:flex;flex-direction:column;gap:4px}
 .shop-buy{min-width:62px;font:700 11px monospace;padding:4px 7px;white-space:nowrap}
 .shop-buy10{min-width:40px;font:700 10.5px monospace;padding:4px 6px;white-space:nowrap;background:linear-gradient(#2c241b,#14100c);border-color:#6e593d;color:#f5deb3}
 #buffBar{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;pointer-events:none}

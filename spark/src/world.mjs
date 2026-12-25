@@ -266,7 +266,7 @@ export class FriendsWorld{
         if(destination!==HOME&&p.wallet.passes<1)deny('이동 주문서가 부족합니다. 말하는 섬 마을로는 무료 귀환할 수 있습니다.');
         await this.guardDisconnect({...p,pos:{...p.pos,z:destination}});
       }
-      if(op==='restore'||op==='sell'||op.startsWith('buy_')||op.startsWith('buy10_')){
+      if(op==='restore'||op==='sell'||op.startsWith('sell_')||op.startsWith('buy_')||op.startsWith('buy10_')){
         if(!atEntry(this.map,p.pos.x,p.pos.y))deny('마을 입구나 상점 근처에서 이용할 수 있습니다.');
       }
       if((op==='potion'||op==='orange'||op==='clear')&&p.wallet.hp>=maxHp(p.wallet.lv))deny('이미 체력이 가득 찼습니다.');
@@ -279,6 +279,10 @@ export class FriendsWorld{
       if(op==='haste'&&!p.wallet.greenPotions)deny('가방에 초록 물약이 없습니다.');
       if(op==='brave'&&!p.wallet.bravePotions)deny('가방에 용기의 물약이 없습니다.');
       if(op==='sell'&&!p.wallet.ore)deny('판매할 정령석이 없습니다.');
+      if(op.startsWith('sell_')){
+        const key=op.slice(5);
+        if(!Object.hasOwn(prices,key)||!p.wallet[key])deny('판매할 아이템이 없습니다.');
+      }
       if(op.startsWith('buy10_')&&p.wallet.coins<prices[op.slice(6)]*10)deny('아데나가 부족합니다.');
       if(op.startsWith('buy_')&&p.wallet.coins<prices[op.slice(4)])deny('아데나가 부족합니다.');
       if(op==='morph'&&p.wallet.xp<XP52)deny('52레벨부터 변신할 수 있습니다.');

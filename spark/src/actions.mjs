@@ -26,6 +26,10 @@ export function spend(uid,p,op,ts,ref='-',spawn){
     const key=op.slice(4);
     if(!Object.hasOwn(prices,key))throw Error('판매하지 않는 상품입니다.');
     w.coins-=prices[key];w[key]++;
+  }else if(op.startsWith('sell_')){
+    const key=op.slice(5);
+    if(!Object.hasOwn(prices,key))throw Error('판매할 수 없는 상품입니다.');
+    w[key]--;w.coins+=prices[key];
   }else if(op==='sell'){w.ore--;w.coins+=95;}
   else if(op==='potion'){w.hp=Math.min(w.hp+55,maxHp(w.lv));w.potions--;}
   else if(op==='orange'){w.hp=Math.min(w.hp+135,maxHp(w.lv));w.orangePotions--;}
