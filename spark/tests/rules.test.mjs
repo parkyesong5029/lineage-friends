@@ -343,3 +343,87 @@ test('Classic potions, buy10 bulk purchases, haste/brave buffs, tampering reject
   me=await readMe();
   assert.equal(me.wallet.mpPotions,1);
 });
+
+const OPT_WALLET=['orangePotions','clearPotions','mpPotions','greenPotions','bravePotions','hasteUntil','braveUntil'];
+const OPT_BOX=['orangePotions','clearPotions','mpPotions','greenPotions','bravePotions'];
+const stripKeys=(obj,keys)=>Object.fromEntries(Object.entries(obj).filter(([k])=>!keys.includes(k)));
+const stripDeal=d=>stripKeys(d,['a','b'].flatMap(s=>OPT_BOX.map(k=>s+'_'+k)));
+
+test('Old client active session (omitting new fields) can create, buy, heal, and use warehouse under new rules',async()=>{
+  const uid='LegacyTab';
+  const client=db(uid);
+  const raw=newCharacter(uid,'knight',uuid(),uuid(),stamp());
+  raw.wallet=stripKeys(raw.wallet,OPT_WALLET);
+  raw.box=stripKeys(raw.box,OPT_BOX);
+  await assertSucceeds(write(client,initialUpdates(uid,raw)));
+  let me=await readChar(client,uid);
+  await assertSucceeds(write(client,takeSeat(uid,me,raw.session,stamp())));
+  // Old client buys red potion omitting all new fields
+  await wait();
+  const buyUpd=spend(uid,await readChar(client,uid),'buy_potions',stamp());
+  buyUpd['characters/'+uid+'/wallet']=stripKeys(buyUpd['characters/'+uid+'/wallet'],OPT_WALLET);
+  await assertSucceeds(write(client,buyUpd));
+  // Old client uses potion when damaged, omitting all new fields
+  await admin('characters/'+uid+'/wallet/hp',50);
+  await wait();
+  const potUpd=spend(uid,await readChar(client,uid),'potion',stamp());
+  potUpd['characters/'+uid+'/wallet']=stripKeys(potUpd['characters/'+uid+'/wallet'],OPT_WALLET);
+  await assertSucceeds(write(client,potUpd));
+  // Old client deposits to warehouse omitting all new fields
+  const keeper=maps[HOME].npcs.find(n=>n.role==='ware');
+  const wx=Math.floor(keeper.x),wy=Math.floor(keeper.y);
+  await admin('characters/'+uid+'/pos/x',wx);
+  await admin('characters/'+uid+'/pos/y',wy);
+  await wait();
+  const storeUpd=storeItem(uid,await readChar(client,uid),'coins',500,false,stamp());
+  storeUpd['characters/'+uid+'/wallet']=stripKeys(storeUpd['characters/'+uid+'/wallet'],OPT_WALLET);
+  storeUpd['characters/'+uid+'/box']=stripKeys(storeUpd['characters/'+uid+'/box'],OPT_BOX);
+  await assertSucceeds(write(client,storeUpd));
+  me=await readChar(client,uid);
+  assert.equal(me.box.coins,500);
+  assert.equal(me.wallet.coins,100000-30-500);
+});
+
+test('In-flight legacy deals (omitting new item keys) can be cancelled or completed under new rules',async()=>{
+  const a=await create('OldTraderA'),b=await create('OldTraderB');
+  // Seed legacy-shaped characters (no new optional fields)
+  for(const u of [a,b]){
+    for(const f of OPT_WALLET)await admin('characters/'+u.uid+'/wallet/'+f,null);
+    for(const f of OPT_BOX)await admin('characters/'+u.uid+'/box/'+f,null);
+  }
+  const pa=await readChar(a.client,a.uid),pb=await readChar(b.client,b.uid);
+  // 1. Cancel an in-flight legacy deal
+  const id1=uuid();
+  const req1=requestDeal(id1,a.uid,pa,b.uid,pb.session,stamp());
+  req1['deals/'+id1]=stripDeal(req1['deals/'+id1]);
+  await assertSucceeds(write(a.client,req1));
+  await wait();
+  const d1=await read(a.client,'deals/'+id1);
+  const cancel1=changeDeal(id1,d1,a.uid,'cancel',stamp(),{},increment);
+  cancel1['deals/'+id1]=stripDeal(cancel1['deals/'+id1]);
+  await assertSucceeds(write(a.client,cancel1));
+  assert.equal(await read(a.client,'links/'+a.uid),null);
+  // 2. Complete an in-flight legacy deal end-to-end with legacy deal payloads
+  const id2=uuid();
+  const req2=requestDeal(id2,a.uid,pa,b.uid,pb.session,stamp());
+  req2['deals/'+id2]=stripDeal(req2['deals/'+id2]);
+  await assertSucceeds(write(a.client,req2));
+  await wait();
+  const acc2=changeDeal(id2,await read(b.client,'deals/'+id2),b.uid,'accept',stamp(),{},increment);
+  acc2['deals/'+id2]=stripDeal(acc2['deals/'+id2]);
+  await assertSucceeds(write(b.client,acc2));
+  await wait();
+  const off2=changeDeal(id2,await read(a.client,'deals/'+id2),a.uid,'offer',stamp(),{coins:100},increment);
+  off2['deals/'+id2]=stripDeal(off2['deals/'+id2]);
+  await assertSucceeds(write(a.client,off2));
+  await wait();
+  const lock2=changeDeal(id2,await read(a.client,'deals/'+id2),a.uid,'confirm',stamp(),{},increment);
+  lock2['deals/'+id2]=stripDeal(lock2['deals/'+id2]);
+  await assertSucceeds(write(a.client,lock2));
+  await wait();
+  const fin2=changeDeal(id2,await read(b.client,'deals/'+id2),b.uid,'confirm',stamp(),{},increment);
+  fin2['deals/'+id2]=stripDeal(fin2['deals/'+id2]);
+  await assertSucceeds(write(b.client,fin2));
+  assert.equal((await readChar(a.client,a.uid)).wallet.coins,99900);
+  assert.equal((await readChar(b.client,b.uid)).wallet.coins,100100);
+});
